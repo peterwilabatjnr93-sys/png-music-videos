@@ -276,10 +276,31 @@ async function load(){
   $('resultCount').textContent='Connection issue';console.error(e);
  }
 }
-function search(){artistFocus=null;query=$('searchInput').value.trim();filter='all';document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.filter==='all'));$('status').textContent=query?'Searching artists, songs, albums, videos and culture…':'Showing the full music and culture catalogue.';render()}
+function search(){
+ artistFocus=null;
+ query=String($('searchInput').value||'').trim();
+ filter='all';
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.filter==='all'));
+ $('status').textContent=query?'Searching all artists, songs, albums, videos and culture…':'Showing the full music and culture catalogue.';
+ render();
+}
+function extractYouTubeId(value){
+ try{
+  const u=new URL(value);
+  const host=u.hostname.toLowerCase().replace(/^www\\./,'').replace(/^m\\./,'');
+  if(host==='youtu.be')return u.pathname.split('/').filter(Boolean)[0]||null;
+  if(host==='youtube.com'||host==='music.youtube.com'){
+   const v=u.searchParams.get('v');if(v)return v;
+   const parts=u.pathname.split('/').filter(Boolean);
+   if(['embed','shorts','live','v'].includes(parts[0]))return parts[1]||null;
+  }
+ }catch(e){}
+ const match=String(value||'').match(/(?:youtube\\.com\\/(?:watch\\?.*?v=|embed\\/|shorts\\/|live\\/)|youtu\\.be\\/)([A-Za-z0-9_-]{11})/i);
+ return match?match[1]:null;
+}
 $('sortOrder').addEventListener('change',e=>{sortOrder=e.target.value;render()});
 document.querySelectorAll('[data-island]').forEach(b=>b.addEventListener('click',()=>{$('searchInput').value=b.dataset.island;search();$('searchInput').focus()}));
-$('searchButton').addEventListener('click',search);$('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter')search()});$('searchInput').addEventListener('input',search);
+$('searchButton').addEventListener('click',search);$('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search()}});$('searchInput').addEventListener('input',search);$('searchInput').addEventListener('search',search);
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');filter=b.dataset.filter;query='';artistFocus=null;$('searchInput').value='';$('sectionTitle').textContent=filter==='all'?'Videos and music for you':'Explore '+filter;render()}));
 $('results').addEventListener('click',async e=>{
  const action=e.target.closest('button[data-action]');
@@ -300,11 +321,11 @@ $('results').addEventListener('click',async e=>{
  }
  const b=e.target.closest('button[data-url]');if(!b)return;
  const area=$('playerArea'),url=(b.dataset.url||'').trim(),type=b.dataset.type,title=b.dataset.title||'Untitled';
- const yt=url.match(/(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i);
+ const ytId=extractYouTubeId(url);
  if(type==='culture'||type==='events'){
   const item=records.find(x=>x.title===title);area.innerHTML='<div class="notice"><b>'+safe(item?.title||title)+'</b><p>'+safe(item?.summary||item?.description||item?.content||'Details coming soon.')+'</p><p>'+safe([item?.region,item?.language,item?.venue,item?.event_date].filter(Boolean).join(' • '))+'</p></div>';
- }else if(yt){
-  area.innerHTML='<div class="notice"><b>'+(type==='videos'?'Now watching: ':'Now playing: ')+safe(title)+'</b><div style="position:relative;width:100%;aspect-ratio:16/9;margin-top:12px"><iframe src="https://www.youtube-nocookie.com/embed/'+yt[1]+'?autoplay=1&playsinline=1&rel=0" title="'+safe(title)+'" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:12px" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><p><a href="https://www.youtube.com/watch?v='+yt[1]+'" target="_blank" rel="noopener noreferrer">Open this track on YouTube if it does not play here</a></p><p class="muted">Playback depends on the rights holder allowing embedding and the video remaining available.</p></div>';
+ }else if(ytId){
+  area.innerHTML='<div class="notice"><b>'+(type==='videos'?'Now watching: ':'Now playing: ')+safe(title)+'</b><div style="position:relative;width:100%;aspect-ratio:16/9;margin-top:12px"><iframe src="https://www.youtube-nocookie.com/embed/'+ytId+'?autoplay=1&playsinline=1&rel=0" title="'+safe(title)+'" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:12px" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><p><a href="https://www.youtube.com/watch?v='+yt[1]+'" target="_blank" rel="noopener noreferrer">Open this track on YouTube if it does not play here</a></p><p class="muted">Playback depends on the rights holder allowing embedding and the video remaining available.</p></div>';
  }else if(type==='videos'&&/^https?:\/\//i.test(url)){
   area.innerHTML='<div class="notice"><b>Now watching: '+safe(title)+'</b><video controls playsinline preload="metadata" src="'+safe(url)+'" style="width:100%;max-height:65vh;margin-top:12px"></video><p class="muted" id="mediaStatus">Loading video…</p></div>';
   area.querySelector('video').addEventListener('error',()=>{$('mediaStatus').textContent='This link is unavailable or is not a direct video file. Ask the artist for a public YouTube link.'});

@@ -120,7 +120,23 @@ $('moderationItems').addEventListener('click',async e=>{
 });
 
 function updateArtistPortal(){ $('submissionForm').hidden=!artistAccessToken;$('submissionForm').style.display=artistAccessToken?'grid':'none';$('artistLogout').hidden=!artistAccessToken;$('artistAuthStatus').textContent=artistAccessToken?'Signed in. Your submissions will be linked to this account.':'Sign in to submit content for review.'}
-$('artistSignup').addEventListener('click',async()=>{try{const d=await artistAuth('/signup',{email:$('artistEmail').value.trim(),password:$('artistPassword').value});artistAccessToken=d.access_token||null;artistUser=d.user||null;$('artistAuthStatus').textContent=artistAccessToken?'Account created and signed in.':'Account created. Check your email to confirm it, then sign in here.';updateArtistPortal();checkModerator()}catch(e){$('artistAuthStatus').textContent=e.message}});
+$('artistSignup').type='button';
+$('artistLogin').type='button';
+$('artistSignup').addEventListener('click',async()=>{
+ const button=$('artistSignup'),status=$('artistAuthStatus');
+ const email=$('artistEmail').value.trim(),password=$('artistPassword').value;
+ if(!email||!password){status.textContent='Please enter your email address and password first.';return}
+ if(password.length<8){status.textContent='Your password must be at least 8 characters.';return}
+ button.disabled=true;button.textContent='Creating account…';status.textContent='Connecting securely to account service…';
+ try{
+  const d=await artistAuth('/signup',{email,password});
+  artistAccessToken=d.access_token||null;artistUser=d.user||null;
+  status.textContent=artistAccessToken?'Account created and signed in successfully.':'Account request received. Check your email for a confirmation link, then return here and sign in.';
+  updateArtistPortal();checkModerator();
+ }catch(e){
+  status.textContent='Could not create account: '+(e.message||'Please check your connection and try again.');
+ }finally{button.disabled=false;button.textContent='Create account'}
+});
 $('artistLogin').addEventListener('click',async()=>{try{const d=await artistAuth('/token?grant_type=password',{email:$('artistEmail').value.trim(),password:$('artistPassword').value});artistAccessToken=d.access_token;artistUser=d.user;$('artistAuthStatus').textContent='Signed in successfully.';updateArtistPortal();checkModerator()}catch(e){$('artistAuthStatus').textContent=e.message}});
 $('artistLogout').addEventListener('click',()=>{artistAccessToken=null;artistUser=null;$('moderationPanel').hidden=true;updateArtistPortal()});
 $('submissionForm').addEventListener('submit',async e=>{e.preventDefault();if(!artistAccessToken||!artistUser?.id)return;const status=$('submissionStatus');status.textContent='Submitting…';const payload={submitted_by:artistUser.id,submission_type:$('submissionType').value,title:$('submissionTitle').value.trim(),artist_name:$('submissionArtist').value.trim(),province:$('submissionProvince').value.trim(),media_url:$('submissionUrl').value.trim(),description:$('submissionDescription').value.trim()||null,rights_confirmed:$('rightsConfirm').checked};try{const r=await fetch(SUPABASE_URL+'/rest/v1/artist_submissions',{method:'POST',headers:{...headers,Authorization:'Bearer '+artistAccessToken,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(payload)});if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.message||'Submission failed ('+r.status+')')}status.textContent='Submitted successfully. It is pending review and is not public yet.';e.target.reset()}catch(err){status.textContent=err.message}});

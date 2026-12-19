@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101014">
+  <title>PNG Music & Videos</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101014;--panel:#1b1b22;--gold:#f5c542;--red:#d83b3b;--muted:#aaa}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font:16px system-ui,Arial,sans-serif}
+    header{padding:22px 16px;background:linear-gradient(135deg,#260c0c,#17171d 65%,#30240b);border-bottom:1px solid #39333a}
+    .wrap{max-width:1000px;margin:auto;padding:0 16px}h1{margin:0;font-size:clamp(25px,6vw,38px)}.tag{color:var(--gold);font-weight:700;margin-top:5px}
+    nav{display:flex;gap:8px;overflow:auto;padding:14px 0}button,.tab{border:0;border-radius:10px;padding:11px 15px;background:#292932;color:white;font-weight:700;cursor:pointer}
+    button.primary{background:var(--gold);color:#17130a}.tab.active{background:var(--red)}
+    .hero{padding:24px 0 12px}.hero p{color:#ddd;line-height:1.5}.search{flex:1;min-width:0;padding:15px;border-radius:12px;border:1px solid #494953;background:#202028;color:#fff;font-size:16px}.search-row{display:flex;gap:9px;align-items:stretch}.search-button{padding:0 20px;border:0;border-radius:12px;background:#e0b33c;color:#17120a;font-size:16px;font-weight:700;cursor:pointer}.search-button:active{transform:scale(.98)}@media(max-width:420px){.search-row{flex-wrap:wrap}.search-button{min-height:48px;width:100%}}
+    .section{padding:14px 0 26px}.section h2{font-size:21px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:13px}
+    .card{background:var(--panel);border:1px solid #33333d;border-radius:14px;padding:14px;min-width:0}.cover{height:110px;border-radius:10px;background:linear-gradient(135deg,#5a1717,#30240b);display:grid;place-items:center;font-size:38px;margin-bottom:10px}
+    .muted{color:var(--muted);font-size:13px}.empty{padding:18px;border:1px dashed #555;border-radius:12px;color:#ccc}
+    audio{width:100%;margin-top:10px}video{width:100%;border-radius:10px;margin-top:8px}
+    .notice{background:#282316;border:1px solid #66521d;padding:12px;border-radius:10px;color:#f7dfa0;font-size:13px;line-height:1.45}
+    footer{border-top:1px solid #333;padding:22px 0;color:#aaa;font-size:13px}
+    [hidden]{display:none!important}
+  </style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>🇵🇬 PNG Music &amp; Videos</h1>
+  <div class="tag">A home for PNG artists and Pacific Island sounds</div>
+  <nav aria-label="Main navigation">
+    <button class="tab active" data-tab="music">Music</button>
+    <button class="tab" data-tab="videos">Videos</button>
+    <button class="tab" data-tab="about">About</button>
+  </nav>
+</div></header>
+<main class="wrap">
+  <section class="hero">
+    <h2>Discover PNG music. Celebrate our culture.</h2>
+    <p>Explore Tolai sounds, PNG reggae, Pacific Island reggae, oldies and new releases.</p>
+    <form id="searchForm" class="search-row" role="search">
+      <input id="search" class="search" type="search" placeholder="Search songs, artists, albums or videos…" aria-label="Search music and videos">
+      <button class="search-button" type="submit">SEARCH</button>
+    </form>
+  </section>
+  <section id="musicSection" class="section">
+    <h2>Music library</h2>
+    <div id="musicStatus" class="muted">Connecting to the music library…</div>
+    <div id="songs" class="grid"></div>
+  </section>
+  <section id="videosSection" class="section" hidden>
+    <h2>Music videos</h2>
+    <div id="videoStatus" class="muted">Loading approved videos…</div>
+    <div id="videos" class="grid"></div>
+  </section>
+  <section id="aboutSection" class="section" hidden>
+    <h2>About this platform</h2>
+    <p>PNG Music &amp; Videos celebrates Papua New Guinea artists, Tolai music and Pacific Island reggae. Music appears here after it has been submitted and approved for sharing by the rights holder.</p>
+    <div class="notice">Artist submissions, automatic catalogue updates and offline downloads require secure upload permissions and storage access to be configured. This starter page does not copy music from other websites.</div>
+  </section>
+  <div class="notice">Administrator setup required: add your Supabase Project URL and Publishable key in the configuration section of this file. Never put a secret or service-role key in website code.</div>
+</main>
+<footer><div class="wrap">© PNG Music &amp; Videos · Supporting PNG and Pacific Island music culture.</div></footer>
+
+<!-- Supabase browser client -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/*
+  SETUP:
+  Replace the two placeholder values below with your Supabase Project URL
+  and Publishable key. These are public client values. NEVER use a
+  service_role/secret key in this file.
+*/
+const SUPABASE_URL = "PASTE_YOUR_SUPABASE_PROJECT_URL_HERE";
+const SUPABASE_PUBLISHABLE_KEY = "PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE";
+
+const songsEl = document.getElementById("songs");
+const videosEl = document.getElementById("videos");
+const musicStatus = document.getElementById("musicStatus");
+const videoStatus = document.getElementById("videoStatus");
+const search = document.getElementById("search");
+let songs = [], videos = [], supabase = null;
+
+document.querySelectorAll("[data-tab]").forEach(btn => btn.addEventListener("click", () => {
+  document.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("active", x === btn));
+  const tab = btn.dataset.tab;
+  document.getElementById("musicSection").hidden = tab !== "music";
+  document.getElementById("videosSection").hidden = tab !== "videos";
+  document.getElementById("aboutSection").hidden = tab !== "about";
+}));
+
+function safeText(value) { return String(value || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+async function playableUrl(bucket, path) {
+  if (!path) return "";
+  // Buckets are private. A signed link works only after Storage read policies
+  // are configured for approved content.
+  const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, 3600);
+  if (error) return "";
+  return data.signedUrl;
+}
+
+function renderSongs() {
+  const q = search.value.trim().toLowerCase();
+  const rows = songs.filter(s => [s.title,s.album,s.genre,s.artists?.name].join(" ").toLowerCase().includes(q));
+  songsEl.innerHTML = "";
+  if (!rows.length) { songsEl.innerHTML = '<div class="empty">No approved songs found yet. New songs will appear here after they are added and approved.</div>'; return; }
+  rows.forEach(s => {
+    const card = document.createElement("article"); card.className = "card";
+    card.innerHTML = `<div class="cover">🎵</div><strong>${safeText(s.title)}</strong><div class="muted">${safeText(s.artists?.name || "PNG Artist")} · ${safeText(s.album || s.genre || "PNG Music")}</div><div class="player muted">Preparing audio…</div>`;
+    songsEl.appendChild(card);
+    playableUrl("png-music", s.audio_url).then(url => {
+      const player = card.querySelector(".player");
+      if (url) { player.innerHTML = ""; const audio = document.createElement("audio"); audio.controls = true; audio.preload = "none"; audio.src = url; player.appendChild(audio); }
+      else player.textContent = "Audio link unavailable — storage access or file path needs setup.";
+    });
+  });
+}
+
+function renderVideos() {
+  const q = search.value.trim().toLowerCase();
+  const rows = videos.filter(v => [v.title,v.artists?.name].join(" ").toLowerCase().includes(q));
+  videosEl.innerHTML = "";
+  if (!rows.length) { videosEl.innerHTML = '<div class="empty">No approved videos found yet.</div>'; return; }
+  rows.forEach(v => {
+    const card = document.createElement("article"); card.className = "card";
+    card.innerHTML = `<strong>${safeText(v.title)}</strong><div class="muted">${safeText(v.artists?.name || "PNG Artist")}</div><div class="player muted">Preparing video…</div>`;
+    videosEl.appendChild(card);
+    playableUrl("png-videos", v.video_url).then(url => {
+      const player = card.querySelector(".player");
+      if (url) { player.innerHTML = ""; const video = document.createElement("video"); video.controls = true; video.preload = "metadata"; video.src = url; player.appendChild(video); }
+      else player.textContent = "Video link unavailable — storage access or file path needs setup.";
+    });
+  });
+}
+
+async function loadLibrary() {
+  if (!window.supabase || SUPABASE_URL.includes("PASTE_") || SUPABASE_PUBLISHABLE_KEY.includes("PASTE_")) {
+    musicStatus.textContent = "Supabase connection not configured yet. Add your Project URL and Publishable key in this file.";
+    videoStatus.textContent = "Waiting for Supabase connection.";
+    songsEl.innerHTML = '<div class="empty">Your PNG music library will appear here when the connection is configured and approved songs are added.</div>';
+    videosEl.innerHTML = '<div class="empty">Your approved music videos will appear here.</div>';
+    return;
+  }
+  supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  const [songResult, videoResult] = await Promise.all([
+    supabase.from("songs").select("id,title,album,genre,audio_url,artists(name)").eq("approved", true).order("created_at", {ascending:false}),
+    supabase.from("music_videos").select("id,title,video_url,artists(name)").eq("approved", true).order("created_at", {ascending:false})
+  ]);
+  if (songResult.error) musicStatus.textContent = "Could not load songs: " + songResult.error.message;
+  else { songs = songResult.data || []; musicStatus.textContent = songs.length + " approved song(s) in the library."; renderSongs(); }
+  if (videoResult.error) videoStatus.textContent = "Could not load videos: " + videoResult.error.message;
+  else { videos = videoResult.data || []; videoStatus.textContent = videos.length + " approved video(s) in the library."; renderVideos(); }
+}
+search.addEventListener("input", () => { renderSongs(); renderVideos(); });
+document.getElementById("searchForm").addEventListener("submit", event => {
+  event.preventDefault();
+  renderSongs();
+  renderVideos();
+  search.blur();
+});
+loadLibrary();
+</script>
+</body>
+</html>

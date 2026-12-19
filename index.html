@@ -287,7 +287,7 @@ function search(){
 function extractYouTubeId(value){
  try{
   const u=new URL(value);
-  const host=u.hostname.toLowerCase().replace(/^www\\./,'').replace(/^m\\./,'');
+  const host=u.hostname.toLowerCase().replace(/^www\./,'').replace(/^m\./,'');
   if(host==='youtu.be')return u.pathname.split('/').filter(Boolean)[0]||null;
   if(host==='youtube.com'||host==='music.youtube.com'){
    const v=u.searchParams.get('v');if(v)return v;
@@ -295,7 +295,7 @@ function extractYouTubeId(value){
    if(['embed','shorts','live','v'].includes(parts[0]))return parts[1]||null;
   }
  }catch(e){}
- const match=String(value||'').match(/(?:youtube\\.com\\/(?:watch\\?.*?v=|embed\\/|shorts\\/|live\\/)|youtu\\.be\\/)([A-Za-z0-9_-]{11})/i);
+ const match=String(value||'').match(/(?:youtube\.com\/(?:watch\?.*?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i);
  return match?match[1]:null;
 }
 $('sortOrder').addEventListener('change',e=>{sortOrder=e.target.value;render()});

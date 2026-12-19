@@ -27,6 +27,24 @@ header{max-width:1120px;padding:20px 22px}header img{width:60px;height:60px;bord
 video{border:1px solid #34443a;max-height:65vh}
 @media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.art{height:180px}}
 @media(min-width:950px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* National PNG + East New Britain visual identity */
+:root{--png-red:#b51f2b;--png-black:#101114;--png-gold:#f2c14e;--enb-green:#08783d;--enb-white:#f5f5f2;--gold:var(--png-gold);--red:var(--png-red);--green:var(--enb-green)}
+body{background:radial-gradient(ellipse at 88% 0%,#0c512e55 0,transparent 38%),radial-gradient(ellipse at 0% 8%,#a51d2a35 0,transparent 34%),linear-gradient(180deg,#090b0c,#101411 58%,#090b0c)}
+header{position:relative}
+header:after{content:"";position:absolute;left:22px;right:22px;bottom:0;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--png-red) 0 30%,var(--png-black) 30% 55%,var(--enb-green) 55% 82%,var(--png-gold) 82% 100%);opacity:.95}
+.hero{border:1px solid #d5b45a66;background:linear-gradient(118deg,#741b25 0%,#171719 34%,#101b15 62%,#07512d 100%);box-shadow:0 18px 55px #0008}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,transparent 0 47%,#ffffff08 47% 48%,transparent 48% 100%);pointer-events:none}
+.hero:after{content:"PNG  •  ENB";right:2%;bottom:-17px;font-size:clamp(38px,9vw,94px);letter-spacing:-3px;color:#ffffff0b}
+.tag{color:#ffe09a}
+.searchbox:focus-within{border-color:var(--png-gold);box-shadow:0 0 0 3px #f2c14e22}
+.searchbtn{background:linear-gradient(120deg,#f7d36f,#dca72f);border-color:#f2c14e;color:#17130a}
+.tabs button.active{background:linear-gradient(100deg,var(--png-red),#8d1722 48%,var(--enb-green));border-color:#d7b75d;color:#fff}
+.item:hover{border-color:#d4b65f}
+.art{background:linear-gradient(135deg,#851c29 0%,#121316 38%,#07502e 78%,#b18b30 100%)}
+.play{background:linear-gradient(100deg,#6e1b25,#174c30);border-color:#967a40}
+.bottom{border-top:1px solid #6d5834;background:linear-gradient(90deg,#170d10f5,#101411f5 55%,#071b11f5)}
+.bottom b{color:var(--png-gold)}
 </style></head>
 <body>
 <header><img src="logo.png" alt="PNG Music & Culture logo" onerror="this.style.display='none'"><div><h1>PNG Music & Culture</h1><p>One Nation • Many Cultures • One Sound</p></div></header>

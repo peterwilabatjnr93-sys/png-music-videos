@@ -280,7 +280,8 @@ $('results').addEventListener('click',async e=>{
  const action=e.target.closest('button[data-action]');
  if(action){
   const kind=action.dataset.action,id=action.dataset.id;
-  if(kind==='backArtists'){artistFocus=null;filter='artists';document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x.dataset.filter==='artists'));render();return}\n  if(kind==='artist'){artistFocus={id,name:action.dataset.artist||'Artist'};query='';$('searchInput').value='';filter='all';document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x.dataset.filter==='all'));render();window.scrollTo({top:0,behavior:'smooth'});return}
+  if(kind==='backArtists'){artistFocus=null;filter='artists';document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x.dataset.filter==='artists'));render();return}
+  if(kind==='artist'){artistFocus={id,name:action.dataset.artist||'Artist'};query='';$('searchInput').value='';filter='all';document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x.dataset.filter==='all'));render();window.scrollTo({top:0,behavior:'smooth'});return}
   if(kind==='like'){
    if(likeRows.some(x=>x.content_type===action.dataset.kind&&x.content_id===id&&x.visitor_id===visitorId())){action.textContent='❤️ '+likeCount(action.dataset.kind,id)+' Liked';return}
    action.disabled=true;

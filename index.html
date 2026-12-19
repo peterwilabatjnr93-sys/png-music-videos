@@ -75,6 +75,41 @@ header:after{content:"";position:absolute;left:22px;right:22px;bottom:0;height:3
 .island-chips{display:flex;gap:7px;overflow:auto;padding:3px 0 10px;scrollbar-width:thin}
 .island-chips button{flex:0 0 auto;border:1px solid #34443a;background:#111a16;color:#dce8df;border-radius:999px;padding:8px 11px;font-size:12px}
 .island-chips button:hover{border-color:var(--gold);color:var(--gold)}
+/* YouTube-inspired discovery layout: familiar thumbnail grid, compact header and clear controls */
+header{position:sticky;top:0;z-index:20;max-width:none;padding:12px max(18px,calc((100vw - 1400px)/2));background:#080d0bf2;backdrop-filter:blur(16px);border-bottom:1px solid #26362c}
+header:after{left:0;right:0;bottom:0;height:2px}
+.wrap{max-width:1440px;padding:16px 24px 110px}
+.hero{min-height:0;padding:25px 30px;margin:8px 0 16px}
+.hero h2{font-size:clamp(25px,3.5vw,38px);margin:8px 0}
+.searchrow{max-width:760px;margin:14px auto 12px}
+.tabs{position:sticky;top:82px;z-index:10;background:#080d0bf2;padding:12px 0;border-bottom:1px solid #26362c}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.item{display:block;min-width:0;border-radius:14px}
+.art{width:100%;height:auto;aspect-ratio:16/9;flex:none}
+.info{display:block;min-width:0;padding:12px 2px}
+.info strong{font-size:15px}
+.play{cursor:pointer}
+.bottom{display:none}
+@media(min-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.wrap{padding-left:28px;padding-right:28px}}
+@media(min-width:1120px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:649px){
+ header{padding:10px 14px}
+ header img{width:46px;height:46px}
+ .wrap{padding:10px 14px 95px}
+ .hero{padding:19px 17px}
+ .searchrow{position:sticky;top:66px;z-index:12;margin:10px 0;background:#080d0bf2;padding:7px 0}
+ .tabs{top:126px;padding:9px 0}
+ .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .item{display:block;min-height:0}
+ .art{width:100%;height:auto;aspect-ratio:16/9;flex:none}
+ .info{display:block;padding:9px 2px}
+ .info strong{font-size:13px;-webkit-line-clamp:2}
+ .info span{font-size:11px}
+ .play{width:100%;margin-top:8px;padding:8px 6px;font-size:11px}
+ .engagement{flex-wrap:wrap}
+ .engage{padding:7px 8px;font-size:11px}
+ .bottom{display:flex}
+}
 </style></head>
 <body>
 <header><img src="icon.svg" alt="PNG Music & Culture logo" onerror="this.style.display='none'"><div><h1>PNG Music & Culture</h1><p>One Nation • Many Cultures • One Sound</p></div></header>
@@ -125,10 +160,11 @@ function visitorId(){let id=localStorage.getItem('pngmc_visitor_id');if(!id){id=
 function likeCount(type,id){return likeRows.filter(x=>x.content_type===type&&x.content_id===id).length}
 function followCount(id){return followRows.filter(x=>x.artist_id===id).length}
 function card(type,item){const title=item.title||item.name||'Untitled';const artist=item.artist_name||item.artistProfile?.name||item.artists?.name||item.region||'Papua New Guinea';const emoji={songs:'🎵',artists:'🎤',albums:'💿',videos:'🎬',culture:'🌺',events:'🎉'}[type];const media=item.audio_url||item.video_url||'';const cover=item.cover_url||item.image_url||item.artists?.image_url||'';const artwork=cover?'<img loading="lazy" src="'+safe(cover)+'" alt="'+safe(title)+'" onerror="this.remove()">':emoji;const engagement=(type==='songs'||type==='videos')?'<div class="engagement"><button class="engage" data-action="like" data-kind="'+type+'" data-id="'+safe(item.id)+'">❤️ '+likeCount(type,item.id)+' Likes</button></div>':'';const follow=type==='artists'&&item.id?'<div class="engagement"><span class="muted">'+followCount(item.id)+' followers</span><button class="engage" data-action="follow" data-id="'+safe(item.id)+'">'+(artistUser&&followRows.some(x=>x.artist_id===item.id&&x.user_id===artistUser.id)?'Following':'＋ Follow')+'</button></div>':'';return '<article class="item"><div class="art">'+artwork+'</div><div class="info">'+(type==='songs'?'<span class="track-icon" aria-hidden="true">♫</span>':'')+'<strong>'+safe(title)+'</strong><span>'+safe(type==='artists'?(item.location||'Papua New Guinea'):(artist+(item.genre?' • '+item.genre:'')))+'</span>'+((media||type==='culture'||type==='events')?'<button class="play" data-type="'+type+'" data-url="'+safe(media)+'" data-title="'+safe(title)+'">'+(type==='videos'?'▶ Watch video':type==='culture'?'Read story':type==='events'?'Event details':/(youtube\.com|youtu\.be)/i.test(media)?'▶ Play on YouTube':'♫ Play song')+'</button>':'<span class="muted">'+(type==='songs'?'🎵 Audio link coming soon':'Media link not added yet')+'</span>')+engagement+follow+'</div></article>'}
-function searchText(x){return [x.title,x.name,x.artist_name,x.artist,x.genre,x.album,x.location,x.region,x.province,x.country,x.country_name,x.island,x.territory,x.language,x.category,x.venue,x.contributor,x.release_year,x.year,x.artists?.name,x.artistProfile?.name,x.artistProfile?.location,x.summary,x.description].filter(Boolean).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
-function render(){let filtered=records.filter(x=>(filter==='all'||x.type===filter)&&(!query||searchText(x).includes(query)));if(sortOrder==='oldest')filtered.sort((a,b)=>new Date(a.created_at||0)-new Date(b.created_at||0));else filtered.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));$('results').innerHTML=filtered.map(x=>card(x.type,x)).join('');$('resultCount').textContent=filtered.length+' '+(filtered.length===1?'result':'results');$('empty').hidden=filtered.length>0;$('results').hidden=filtered.length===0;$('empty').textContent=query?'No matches found. Try an artist name, song title, album or genre.':'No music here yet. Check another category.'}
+function normalizeSearch(value){return String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim()}
+function searchText(x){return normalizeSearch([x.title,x.name,x.artist_name,x.artist,x.genre,x.album,x.location,x.region,x.province,x.country,x.country_name,x.island,x.territory,x.language,x.category,x.venue,x.contributor,x.release_year,x.year,x.event_date,x.artists?.name,x.artistProfile?.name,x.artistProfile?.location,x.summary,x.description,x.bio,x.content,x.audio_url,x.video_url].filter(Boolean).join(' '))}
+function render(){const terms=normalizeSearch(query).split(' ').filter(Boolean);let filtered=records.filter(x=>(query?true:(filter==='all'||x.type===filter))&&terms.every(term=>searchText(x).includes(term)));if(sortOrder==='oldest')filtered.sort((a,b)=>new Date(a.created_at||a.event_date||0)-new Date(b.created_at||b.event_date||0));else filtered.sort((a,b)=>new Date(b.created_at||b.event_date||0)-new Date(a.created_at||a.event_date||0));$('results').innerHTML=filtered.map(x=>card(x.type,x)).join('');$('resultCount').textContent=filtered.length+' '+(filtered.length===1?'result':'results');$('empty').hidden=filtered.length>0;$('results').hidden=filtered.length===0;$('empty').textContent=query?'No matches found across the catalogue. Try a shorter title, artist name, province or genre.':'No music here yet. Check another category.';$('sectionTitle').textContent=query?'Search results':(filter==='all'?'Videos and music for you':'Explore '+filter)}
 async function load(){ $('status').textContent='Loading PNG music, culture and events…';try{const [songs,artists,albums,videos,culture,events,approvedSubs,likes,follows]=await Promise.all([getTable('songs','id,title,artist_id,album,genre,audio_url,cover_url,artists(name,image_url)','&approved=eq.true&order=created_at.desc&limit=100'),getTable('artists','id,name,bio,location,image_url','&order=name.asc&limit=100'),getTable('albums','id,title,cover_url,artists(name,image_url)','&order=created_at.desc&limit=100'),getTable('music_videos','id,title,video_url,artists(name,image_url)','&approved=eq.true&order=created_at.desc&limit=100'),getTable('cultural_stories','id,title,region,language,category,summary,content,image_url,video_url,contributor','&published=eq.true&order=created_at.desc&limit=100'),getTable('png_events','id,title,region,venue,event_date,description,image_url,ticket_url','&published=eq.true&order=event_date.asc&limit=100'),getTable('artist_submissions','id,submission_type,title,artist_name,province,media_url,description','&status=eq.approved&order=created_at.desc&limit=100'),getTable('app_likes','content_type,content_id,visitor_id','&limit=5000'),getTable('artist_follows','artist_id,user_id','&limit=5000')]);likeRows=likes;followRows=follows;const artistById=Object.fromEntries(artists.map(a=>[a.id,a]));const attachArtist=x=>({...x,artistProfile:x.artist_id?artistById[x.artist_id]:null,artist_name:x.artist_name|| (x.artist_id?artistById[x.artist_id]?.name:null)||x.artists?.name||null,image_url:x.image_url|| (x.artist_id?artistById[x.artist_id]?.image_url:null)||x.artists?.image_url||null});records=[...songs.map(x=>({...attachArtist(x),type:'songs'})),...artists.map(x=>({...x,type:'artists'})),...albums.map(x=>({...attachArtist(x),type:'albums'})),...videos.map(x=>({...attachArtist(x),type:'videos'})),...culture.map(x=>({...x,type:'culture'})),...events.map(x=>({...x,type:'events'})),...approvedSubs.map(x=>({...x,type:x.submission_type==='song'?'songs':x.submission_type==='video'?'videos':x.submission_type==='culture'?'culture':'events',artist_name:x.artist_name,location:x.province,region:x.province,audio_url:x.submission_type==='song'?x.media_url:undefined,video_url:x.submission_type==='video'?x.media_url:undefined,summary:x.description,description:x.description}))];$('status').textContent='Connected to the PNG music and culture library.';render()}catch(e){$('status').textContent='Could not load the catalogue. Check the Supabase API permissions and internet connection.';$('empty').hidden=false;$('empty').textContent='The music library could not be reached. Please try again shortly.';$('resultCount').textContent='Connection issue';console.error(e)}}
-function search(){query=$('searchInput').value.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();render()}
+function search(){query=$('searchInput').value; if(query.trim()){filter='all';document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.filter==='all'))} render()}
 $('sortOrder').addEventListener('change',e=>{sortOrder=e.target.value;render()});
 document.querySelectorAll('[data-island]').forEach(b=>b.addEventListener('click',()=>{$('searchInput').value=b.dataset.island;search();$('searchInput').focus()}));
 $('searchButton').addEventListener('click',search);$('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter')search()});$('searchInput').addEventListener('input',search);

@@ -187,10 +187,10 @@ async function load(){
  $('status').textContent='Loading music and artist directory…';
  try{
   const core=await Promise.all([
-   getTable('songs','id,title,artist_id,artist_name,album,genre,audio_url,cover_url,created_at,artists(name,image_url)','&approved=eq.true&order=created_at.desc&limit=1000'),
+   getTable('songs','id,title,artist_id,album,genre,audio_url,cover_url,created_at,artists(name,image_url)','&approved=eq.true&order=created_at.desc&limit=1000'),
    getTable('artists','id,name,bio,location,image_url','&order=name.asc&limit=1000'),
-   getTable('albums','id,title,cover_url,artist_id,created_at,artists(name,image_url)','&order=created_at.desc&limit=1000'),
-   getTable('music_videos','id,title,video_url,artist_id,created_at,artists(name,image_url)','&approved=eq.true&order=created_at.desc&limit=1000'),
+   getTable('albums','id,title,cover_url,created_at,artists(name,image_url)','&order=created_at.desc&limit=1000'),
+   getTable('music_videos','id,title,video_url,created_at,artists(name,image_url)','&approved=eq.true&order=created_at.desc&limit=1000'),
    getTable('cultural_stories','id,title,region,language,category,summary,content,image_url,video_url,contributor','&published=eq.true&order=created_at.desc&limit=1000'),
    getTable('png_events','id,title,region,venue,event_date,description,image_url,ticket_url','&published=eq.true&order=event_date.asc&limit=1000'),
    getTable('artist_submissions','id,submission_type,title,artist_name,province,media_url,description','&status=eq.approved&order=created_at.desc&limit=1000')

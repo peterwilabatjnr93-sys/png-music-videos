@@ -250,7 +250,7 @@ function render(){
 async function load(){
  $('status').textContent='Loading music and artist directory…';
  try{
-  const core=await Promise.all([
+  const loaded=await Promise.allSettled([
    getTable('songs','id,title,artist_id,album,genre,audio_url,cover_url,created_at','&approved=eq.true&order=created_at.desc&limit=1000'),
    getTable('artists','id,name,bio,location,image_url','&order=name.asc&limit=1000'),
    getTable('albums','id,title,artist_id,cover_url,created_at','&order=created_at.desc&limit=1000'),
@@ -259,14 +259,17 @@ async function load(){
    getTable('png_events','id,title,region,venue,event_date,description,image_url,ticket_url','&published=eq.true&order=event_date.asc&limit=1000'),
    getTable('artist_submissions','id,submission_type,title,artist_name,province,media_url,description','&status=eq.approved&order=created_at.desc&limit=1000')
   ]);
-  const [songs,artists,albums,videos,culture,events,approvedSubs]=core;
+  const resultAt=i=>loaded[i].status==='fulfilled'?loaded[i].value:[];
+  if(loaded[0].status==='rejected'||loaded[1].status==='rejected')throw new Error('Could not load the core artists and songs catalogue: '+(loaded[0].reason?.message||loaded[1].reason?.message||'database request failed'));
+  const songs=resultAt(0),artists=resultAt(1),albums=resultAt(2),videos=resultAt(3),culture=resultAt(4),events=resultAt(5),approvedSubs=resultAt(6);
+  const optionalErrors=loaded.slice(2).filter(x=>x.status==='rejected').length;
   const artistById=Object.fromEntries(artists.map(x=>[x.id,x]));
   const attachArtist=x=>({...x,artistProfile:x.artist_id?artistById[x.artist_id]:null,artist_name:x.artist_name||(x.artist_id?artistById[x.artist_id]?.name:null)||x.artists?.name||null,image_url:x.image_url||(x.artist_id?artistById[x.artist_id]?.image_url:null)||x.artists?.image_url||null});
   records=[...songs.map(x=>({...attachArtist(x),type:'songs'})),...artists.map(x=>({...x,type:'artists'})),...albums.map(x=>({...attachArtist(x),type:'albums'})),...videos.map(x=>({...attachArtist(x),type:'videos'})),...culture.map(x=>({...x,type:'culture'})),...events.map(x=>({...x,type:'events'})),...approvedSubs.map(x=>({...x,type:x.submission_type==='song'?'songs':x.submission_type==='video'?'videos':x.submission_type==='culture'?'culture':'events',artist_name:x.artist_name,location:x.province,region:x.province,audio_url:x.submission_type==='song'?x.media_url:undefined,video_url:x.submission_type==='video'?x.media_url:undefined,summary:x.description,description:x.description}))];
   const optional=await Promise.allSettled([getTable('app_likes','content_type,content_id,visitor_id','&limit=5000'),getTable('artist_follows','artist_id,user_id','&limit=5000')]);
   likeRows=optional[0].status==='fulfilled'?optional[0].value:[];
   followRows=optional[1].status==='fulfilled'?optional[1].value:[];
-  $('status').textContent='Library ready. '+artists.length+' artists, '+songs.filter(x=>x.approved===true).length+' approved songs and '+videos.length+' music videos loaded.';render();
+  $('status').textContent='Library ready. '+artists.length+' artists, '+songs.length+' approved songs and '+videos.length+' music videos loaded.'+(optionalErrors?' Some extra sections are temporarily unavailable.':'');render();
  }catch(e){
   $('status').textContent='The music library could not connect. Check your internet connection and try again.';
   $('empty').hidden=false;$('empty').textContent='Could not load the catalogue: '+(e.message||'connection problem');
@@ -301,7 +304,7 @@ $('results').addEventListener('click',async e=>{
  if(type==='culture'||type==='events'){
   const item=records.find(x=>x.title===title);area.innerHTML='<div class="notice"><b>'+safe(item?.title||title)+'</b><p>'+safe(item?.summary||item?.description||item?.content||'Details coming soon.')+'</p><p>'+safe([item?.region,item?.language,item?.venue,item?.event_date].filter(Boolean).join(' • '))+'</p></div>';
  }else if(yt){
-  area.innerHTML='<div class="notice"><b>'+(type==='videos'?'Now watching: ':'Now playing: ')+safe(title)+'</b><div style="position:relative;width:100%;aspect-ratio:16/9;margin-top:12px"><iframe src="https://www.youtube-nocookie.com/embed/'+yt[1]+'?autoplay=1&playsinline=1&rel=0" title="'+safe(title)+'" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:12px" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><p class="muted">If it cannot play here, the owner may have disabled embedding or removed the media.</p></div>';
+  area.innerHTML='<div class="notice"><b>'+(type==='videos'?'Now watching: ':'Now playing: ')+safe(title)+'</b><div style="position:relative;width:100%;aspect-ratio:16/9;margin-top:12px"><iframe src="https://www.youtube-nocookie.com/embed/'+yt[1]+'?autoplay=1&playsinline=1&rel=0" title="'+safe(title)+'" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:12px" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><p><a href="https://www.youtube.com/watch?v='+yt[1]+'" target="_blank" rel="noopener noreferrer">Open this track on YouTube if it does not play here</a></p><p class="muted">Playback depends on the rights holder allowing embedding and the video remaining available.</p></div>';
  }else if(type==='videos'&&/^https?:\/\//i.test(url)){
   area.innerHTML='<div class="notice"><b>Now watching: '+safe(title)+'</b><video controls playsinline preload="metadata" src="'+safe(url)+'" style="width:100%;max-height:65vh;margin-top:12px"></video><p class="muted" id="mediaStatus">Loading video…</p></div>';
   area.querySelector('video').addEventListener('error',()=>{$('mediaStatus').textContent='This link is unavailable or is not a direct video file. Ask the artist for a public YouTube link.'});

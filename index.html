@@ -110,6 +110,12 @@ header:after{left:0;right:0;bottom:0;height:2px}
  .engage{padding:7px 8px;font-size:11px}
  .bottom{display:flex}
 }
+
+.artist-name{display:block;width:100%;padding:0;border:0;background:none;color:#fff;text-align:left;font:inherit;font-weight:800;cursor:pointer}
+.artist-name:hover{color:var(--png-gold);text-decoration:underline}
+.artist-detail{grid-column:1/-1;background:linear-gradient(110deg,#321014,#111a16 55%,#07512d);border:1px solid #806b39;border-radius:16px;padding:18px;margin-bottom:4px}
+.artist-detail h2{margin:12px 0 5px;font-size:clamp(22px,4vw,30px)}
+.artist-detail p{color:#d0dbd3;line-height:1.5;margin:6px 0}
 </style></head>
 <body>
 <header><img src="icon.svg" alt="PNG Music & Culture logo" onerror="this.style.display='none'"><div><h1>PNG Music & Culture</h1><p>One Nation • Many Cultures • One Sound</p></div></header>
@@ -152,7 +158,7 @@ header:after{left:0;right:0;bottom:0;height:2px}
 </div></section>
 <section class="notice" id="incomeHub" style="margin-top:18px">
  <div class="tag">SUPPORT PNG MUSIC & CULTURE</div>
- <h3 style="margin:7px 0">Promote your music. Advertise. Partner with us.</h3>
+ <h3 style="margin:7px 0">Business &amp; artist enquiries</h3>\n <p><b>What is this section for?</b> It lets PNG artists ask to be featured, businesses request advertising, organisations offer sponsorship, and rights holders discuss music licensing. It is an enquiry only — it does not take payment or guarantee a booking.</p>
  <p>All enquiries are in Papua New Guinea kina (PGK). Submit a request and the platform owner will contact you with a quote. <b>Submitting this form does not charge you.</b></p>
  <div class="discovery-tools" style="margin-top:12px">
   <span class="engage">Artist promotion</span><span class="engage">Advertising</span><span class="engage">Business sponsorship</span><span class="engage">Premium membership</span><span class="engage">Music licensing</span>
@@ -192,29 +198,52 @@ async function getTable(table,select,extra=''){const u=SUPABASE_URL+'/rest/v1/'+
 function visitorId(){let id=localStorage.getItem('pngmc_visitor_id');if(!id){id=crypto.randomUUID?crypto.randomUUID():'v-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);localStorage.setItem('pngmc_visitor_id',id)}return id}
 function likeCount(type,id){return likeRows.filter(x=>x.content_type===type&&x.content_id===id).length}
 function followCount(id){return followRows.filter(x=>x.artist_id===id).length}
-function card(type,item){const title=item.title||item.name||'Untitled';const artist=item.artist_name||item.artistProfile?.name||item.artists?.name||item.region||'Papua New Guinea';const emoji={songs:'🎵',artists:'🎤',albums:'💿',videos:'🎬',culture:'🌺',events:'🎉'}[type];const media=item.audio_url||item.video_url||'';const cover=item.artistProfile?.image_url||item.image_url||item.artists?.image_url||item.cover_url||'';const artwork=cover?'<img class="artist-photo" loading="lazy" src="'+safe(cover)+'" alt="'+safe(artist)+'" onerror="this.remove()">':emoji;const engagement=(type==='songs'||type==='videos')?'<div class="engagement"><button class="engage" data-action="like" data-kind="'+type+'" data-id="'+safe(item.id)+'">❤️ '+likeCount(type,item.id)+' Likes</button></div>':'';const follow=type==='artists'&&item.id?'<div class="engagement"><span class="muted">'+followCount(item.id)+' followers</span><button class="engage" data-action="follow" data-id="'+safe(item.id)+'">'+(artistUser&&followRows.some(x=>x.artist_id===item.id&&x.user_id===artistUser.id)?'Following':'＋ Follow')+'</button></div>':'';const artistMusic=type==='artists'?'<button class="play" data-action="artist" data-id="'+safe(item.id||'')+'" data-artist="'+safe(item.name||title)+'">♫ Open artist &amp; listen</button>':'';return '<article class="item"><div class="art">'+artwork+'</div><div class="info">'+(type==='songs'?'<span class="track-icon" aria-hidden="true">♫</span>':'')+'<strong>'+safe(title)+'</strong><span>'+safe(type==='artists'?(item.location||'Papua New Guinea'):(artist+(item.genre?' • '+item.genre:'')))+'</span>'+artistMusic+((media||type==='culture'||type==='events')?'<button class="play" data-type="'+type+'" data-url="'+safe(media)+'" data-title="'+safe(title)+'">'+(type==='videos'?'▶ Watch video':type==='culture'?'Read story':type==='events'?'Event details':/(youtube\.com|youtu\.be)/i.test(media)?'▶ Play on YouTube':'♫ Play song')+'</button>':'<span class="muted">'+(type==='songs'?'🎵 Audio link coming soon':'Media link not added yet')+'</span>')+engagement+follow+'</div></article>'}
+function card(type,item){
+ const title=item.title||item.name||'Untitled';
+ const artist=item.artist_name||item.artistProfile?.name||item.artists?.name||item.region||'Papua New Guinea';
+ const emoji={songs:'🎵',artists:'🎤',albums:'💿',videos:'🎬',culture:'🌺',events:'🎉'}[type];
+ const media=item.audio_url||item.video_url||'';
+ const cover=item.artistProfile?.image_url||item.image_url||item.artists?.image_url||item.cover_url||'';
+ const artwork=cover?'<img class="artist-photo" loading="lazy" src="'+safe(cover)+'" alt="'+safe(artist)+'" onerror="this.remove()">':emoji;
+ const artistAction='data-action="artist" data-id="'+safe(item.id||'')+'" data-artist="'+safe(item.name||title)+'"';
+ const engagement=(type==='songs'||type==='videos')?'<div class="engagement"><button class="engage" data-action="like" data-kind="'+type+'" data-id="'+safe(item.id)+'">❤️ '+likeCount(type,item.id)+' Likes</button></div>':'';
+ const follow=type==='artists'&&item.id?'<div class="engagement"><span class="muted">'+followCount(item.id)+' followers</span><button class="engage" data-action="follow" data-id="'+safe(item.id)+'">'+(artistUser&&followRows.some(x=>x.artist_id===item.id&&x.user_id===artistUser.id)?'Following':'＋ Follow')+'</button></div>':'';
+ const artistMusic=type==='artists'?'<button class="play" '+artistAction+'>♫ View artist &amp; all tracks</button>':'';
+ const titleMarkup=type==='artists'?'<button class="artist-name" '+artistAction+'>'+safe(title)+'</button>':'<strong>'+safe(title)+'</strong>';
+ return '<article class="item"><div class="art">'+artwork+'</div><div class="info">'+(type==='songs'?'<span class="track-icon" aria-hidden="true">♫</span>':'')+titleMarkup+'<span>'+safe(type==='artists'?(item.location||'Papua New Guinea'):(artist+(item.genre?' • '+item.genre:'')))+'</span>'+artistMusic+((media||type==='culture'||type==='events')?'<button class="play" data-type="'+type+'" data-url="'+safe(media)+'" data-title="'+safe(title)+'">'+(type==='videos'?'▶ Watch video':type==='culture'?'Read story':type==='events'?'Event details':/(youtube\\.com|youtu\\.be)/i.test(media)?'▶ Play on YouTube':'♫ Play song')+'</button>':'<span class="muted">'+(type==='songs'?'🎵 Audio link coming soon':'Media link not added yet')+'</span>')+engagement+follow+'</div></article>';
+}
 function normalizeSearch(value){return String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim()}
 function searchText(x){const values=[x.title,x.name,x.artist_name,x.artist,x.genre,x.album,x.location,x.region,x.province,x.country,x.country_name,x.island,x.territory,x.language,x.category,x.venue,x.contributor,x.release_year,x.year,x.event_date,x.artists?.name,x.artists?.image_url,x.artistProfile?.name,x.artistProfile?.location,x.artistProfile?.bio,x.summary,x.description,x.bio,x.content,x.audio_url,x.video_url];if(Array.isArray(x.artists))values.push(...x.artists.flatMap(a=>[a?.name,a?.image_url]));return normalizeSearch(values.filter(Boolean).join(' '))}
 function render(){
- let filtered;
+ let filtered=[];
  if(artistFocus){
   const artistName=normalizeSearch(artistFocus.name);
-  filtered=records.filter(x=>x.type==='artists'&&String(x.id)===String(artistFocus.id));
+  const profile=records.find(x=>x.type==='artists'&&String(x.id)===String(artistFocus.id));
+  filtered=profile?[profile]:[];
   const related=records.filter(x=>['songs','videos','albums'].includes(x.type)&&((x.artist_id&&String(x.artist_id)===String(artistFocus.id))||normalizeSearch(x.artist_name||x.artists?.name||x.artistProfile?.name)===artistName));
   filtered=[...filtered,...related];
  }else{
   const terms=normalizeSearch(query).split(' ').filter(Boolean);
   filtered=records.filter(x=>(query?true:(filter==='all'||x.type===filter))&&terms.every(term=>searchText(x).includes(term)));
  }
- if(artistFocus){filtered.sort((x,y)=>x.type==='artists'?-1:y.type==='artists'?1:(x.title||'').localeCompare(y.title||'',undefined,{sensitivity:'base'}))}
- else if(filter==='artists'&&!query){filtered.sort((x,y)=>(x.name||'').localeCompare(y.name||'',undefined,{sensitivity:'base'}))}
- else if(sortOrder==='oldest'){filtered.sort((x,y)=>new Date(x.created_at||x.event_date||0)-new Date(y.created_at||y.event_date||0))}
- else{filtered.sort((x,y)=>new Date(y.created_at||y.event_date||0)-new Date(x.created_at||x.event_date||0))}
- $('results').innerHTML=filtered.map(x=>card(x.type,x)).join('');
- $('resultCount').textContent=filtered.length+' '+(filtered.length===1?'result':'results');
- $('empty').hidden=filtered.length>0;$('results').hidden=filtered.length===0;
- $('empty').textContent=artistFocus?'No songs or videos are linked to this artist yet.':query?'No matches found. Try the artist name, song title or a shorter search.':'No music here yet. Check another category.';
- $('sectionTitle').textContent=artistFocus?'Music & videos by '+artistFocus.name:query?'Search results':(filter==='all'?'Videos and music for you':'Explore '+filter);
+ if(artistFocus){
+  filtered.sort((x,y)=>x.type==='artists'?-1:y.type==='artists'?1:(x.title||'').localeCompare(y.title||'',undefined,{sensitivity:'base'}));
+  const profile=filtered.find(x=>x.type==='artists');
+  const tracks=filtered.filter(x=>x.type==='songs');
+  const videos=filtered.filter(x=>x.type==='videos');
+  const header=profile?'<div class="artist-detail"><button class="engage" data-action="backArtists">← All artists</button><h2>'+safe(profile.name)+'</h2><p>'+safe(profile.location||'Papua New Guinea')+'</p>'+(profile.bio?'<p>'+safe(profile.bio)+'</p>':'')+'<b>'+tracks.length+' approved tracks • '+videos.length+' music videos</b><p class="muted">Choose a track below to listen. Only approved releases appear in the public catalogue.</p></div>':'';
+  $('results').innerHTML=header+filtered.map(x=>card(x.type,x)).join('');
+ }else{
+  if(filter==='artists'&&!query)filtered.sort((x,y)=>(x.name||'').localeCompare(y.name||'',undefined,{sensitivity:'base'}));
+  else if(sortOrder==='oldest')filtered.sort((x,y)=>new Date(x.created_at||x.event_date||0)-new Date(y.created_at||y.event_date||0));
+  else filtered.sort((x,y)=>new Date(y.created_at||y.event_date||0)-new Date(x.created_at||x.event_date||0));
+  $('results').innerHTML=filtered.map(x=>card(x.type,x)).join('');
+ }
+ const count=filtered.length;
+ $('resultCount').textContent=count+' '+(count===1?'result':'results');
+ $('empty').hidden=count>0;$('results').hidden=count===0;
+ $('empty').textContent=artistFocus?'No approved songs or videos are linked to this artist yet. Check back after the artist submits an authorised release.':query?'No matches found. Try the artist name, song title or a shorter search.':'No music here yet. Check another category.';
+ $('sectionTitle').textContent=artistFocus?'Artist catalogue':query?'Search results':(filter==='all'?'Videos and music for you':'Explore '+filter);
 }
 async function load(){
  $('status').textContent='Loading music and artist directory…';
@@ -235,14 +264,14 @@ async function load(){
   const optional=await Promise.allSettled([getTable('app_likes','content_type,content_id,visitor_id','&limit=5000'),getTable('artist_follows','artist_id,user_id','&limit=5000')]);
   likeRows=optional[0].status==='fulfilled'?optional[0].value:[];
   followRows=optional[1].status==='fulfilled'?optional[1].value:[];
-  $('status').textContent='Library ready. Search songs, artists, albums and videos.';render();
+  $('status').textContent='Library ready. '+artists.length+' artists, '+songs.filter(x=>x.approved===true).length+' approved songs and '+videos.length+' music videos loaded.';render();
  }catch(e){
   $('status').textContent='The music library could not connect. Check your internet connection and try again.';
   $('empty').hidden=false;$('empty').textContent='Could not load the catalogue: '+(e.message||'connection problem');
   $('resultCount').textContent='Connection issue';console.error(e);
  }
 }
-function search(){artistFocus=null;query=$('searchInput').value.trim();if(query){filter='all';document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.filter==='all'));$('status').textContent='Searching all songs, artists, albums and videos…'}else{$('status').textContent='Showing the full music and culture catalogue.'}render()}
+function search(){artistFocus=null;query=$('searchInput').value.trim();filter='all';document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.filter==='all'));$('status').textContent=query?'Searching artists, songs, albums, videos and culture…':'Showing the full music and culture catalogue.';render()}
 $('sortOrder').addEventListener('change',e=>{sortOrder=e.target.value;render()});
 document.querySelectorAll('[data-island]').forEach(b=>b.addEventListener('click',()=>{$('searchInput').value=b.dataset.island;search();$('searchInput').focus()}));
 $('searchButton').addEventListener('click',search);$('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter')search()});$('searchInput').addEventListener('input',search);
@@ -251,7 +280,7 @@ $('results').addEventListener('click',async e=>{
  const action=e.target.closest('button[data-action]');
  if(action){
   const kind=action.dataset.action,id=action.dataset.id;
-  if(kind==='artist'){artistFocus={id,name:action.dataset.artist||'Artist'};query='';$('searchInput').value='';filter='all';document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x.dataset.filter==='all'));render();window.scrollTo({top:0,behavior:'smooth'});return}
+  if(kind==='backArtists'){artistFocus=null;filter='artists';document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x.dataset.filter==='artists'));render();return}\n  if(kind==='artist'){artistFocus={id,name:action.dataset.artist||'Artist'};query='';$('searchInput').value='';filter='all';document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x.dataset.filter==='all'));render();window.scrollTo({top:0,behavior:'smooth'});return}
   if(kind==='like'){
    if(likeRows.some(x=>x.content_type===action.dataset.kind&&x.content_id===id&&x.visitor_id===visitorId())){action.textContent='❤️ '+likeCount(action.dataset.kind,id)+' Liked';return}
    action.disabled=true;

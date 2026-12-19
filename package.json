@@ -7,7 +7,8 @@
     "prepare:web": "node scripts/prepare-web.mjs",
     "build": "npm run prepare:web && esbuild admob-entry.js --bundle --format=iife --target=es2020 --outfile=www/admob.js",
     "android:sync": "npm run build && cap sync android",
-    "android:add": "cap add android"
+    "android:add": "cap add android",
+    "android:build": "npm run android:sync && node scripts/configure-android.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^9.0.0",

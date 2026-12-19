@@ -43,9 +43,17 @@ async function refreshLatestVideos(){
     const videos=await getTable('music_videos','id,title,video_url,created_at,artists(name)','&approved=eq.true&order=created_at.desc&limit=100');
     records=records.filter(x=>x.type!=='videos').concat(videos.map(x=>({...x,type:'videos'})));
     render();
-    $('status').textContent='Latest approved music videos refreshed.';
   }catch(e){console.warn('Video refresh failed',e)}
 }
-setInterval(()=>{if(document.visibilityState==='visible')refreshLatestVideos()},60000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshLatestVideos()});
+async function refreshLatestMusic(){
+  try{
+    const songs=await getTable('songs','id,title,album,genre,audio_url,cover_url,created_at,artists(name)','&approved=eq.true&order=created_at.desc&limit=100');
+    records=records.filter(x=>x.type!=='songs').concat(songs.map(x=>({...x,type:'songs'})));
+    render();
+    $('status').textContent='Latest approved PNG songs and music videos refreshed.';
+  }catch(e){console.warn('Music refresh failed',e)}
+}
+async function refreshLatestMedia(){await Promise.all([refreshLatestMusic(),refreshLatestVideos()])}
+setInterval(()=>{if(document.visibilityState==='visible')refreshLatestMedia()},60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshLatestMedia()});
 </script></body></html>

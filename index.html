@@ -330,17 +330,18 @@ $('submissionForm').addEventListener('submit',async e=>{
 });
 
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').then(reg=>reg.update()).catch(()=>{});
+if(artistAccessToken&&artistUser){updateArtistPortal();checkModerator()}
 load();
 async function refreshLatestVideos(){
   try{
-    const videos=await getTable('music_videos','id,title,video_url,created_at,artists(name,image_url)','&approved=eq.true&order=created_at.desc&limit=100');
+    const videos=await getTable('music_videos','id,title,video_url,created_at,artists(name,image_url)','&approved=eq.true&order=created_at.desc&limit=1000');
     records=records.filter(x=>x.type!=='videos').concat(videos.map(x=>({...x,type:'videos'})));
     render();
   }catch(e){console.warn('Video refresh failed',e)}
 }
 async function refreshLatestMusic(){
   try{
-    const songs=await getTable('songs','id,title,artist_id,album,genre,audio_url,cover_url,created_at,artists(name,image_url)','&approved=eq.true&order=created_at.desc&limit=100');
+    const songs=await getTable('songs','id,title,artist_id,album,genre,audio_url,cover_url,created_at,artists(name,image_url)','&approved=eq.true&order=created_at.desc&limit=1000');
     const artists=records.filter(x=>x.type==='artists');const byId=Object.fromEntries(artists.map(a=>[a.id,a]));records=records.filter(x=>x.type!=='songs').concat(songs.map(x=>({...x,artistProfile:x.artist_id?byId[x.artist_id]:null,artist_name:x.artist_id?byId[x.artist_id]?.name:null,image_url:x.artist_id?byId[x.artist_id]?.image_url:null,type:'songs'})));
     render();
     $('status').textContent='Latest approved PNG songs and music videos refreshed.';

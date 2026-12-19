@@ -38,4 +38,14 @@ $('results').addEventListener('click',e=>{const b=e.target.closest('button[data-
 $('homeNav').onclick=()=>{filter='all';query='';$('searchInput').value='';document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x.dataset.filter==='all'));render();window.scrollTo({top:0,behavior:'smooth'})};$('musicNav').onclick=()=>document.querySelector('[data-filter="songs"]').click();$('videoNav').onclick=()=>document.querySelector('[data-filter="videos"]').click();$('searchNav').onclick=()=>$('searchInput').focus();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 load();
+async function refreshLatestVideos(){
+  try{
+    const videos=await getTable('music_videos','id,title,video_url,created_at,artists(name)','&approved=eq.true&order=created_at.desc&limit=100');
+    records=records.filter(x=>x.type!=='videos').concat(videos.map(x=>({...x,type:'videos'})));
+    render();
+    $('status').textContent='Latest approved music videos refreshed.';
+  }catch(e){console.warn('Video refresh failed',e)}
+}
+setInterval(()=>{if(document.visibilityState==='visible')refreshLatestVideos()},60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshLatestVideos()});
 </script></body></html>

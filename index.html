@@ -234,7 +234,8 @@ async function refreshLatestMusic(){
     $('status').textContent='Latest approved PNG songs and music videos refreshed.';
   }catch(e){console.warn('Music refresh failed',e)}
 }
-async function refreshLatestMedia(){await Promise.all([refreshLatestMusic(),refreshLatestVideos()])}
+async function refreshEngagement(){try{const [likes,follows]=await Promise.all([getTable('app_likes','content_type,content_id,visitor_id','&limit=5000'),getTable('artist_follows','artist_id,user_id','&limit=5000')]);likeRows=likes;followRows=follows;render()}catch(e){console.warn('Engagement refresh failed',e)}}
+async function refreshLatestMedia(){await Promise.all([refreshLatestMusic(),refreshLatestVideos(),refreshEngagement()])}
 setInterval(()=>{if(document.visibilityState==='visible')refreshLatestMedia()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshLatestMedia()});
 </script></body></html>

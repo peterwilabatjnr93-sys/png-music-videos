@@ -126,23 +126,23 @@ header:after{left:0;right:0;bottom:0;height:2px}
 
 .install-app{margin-left:auto;flex:0 0 auto;border:1px solid #d8b957;background:linear-gradient(120deg,#f7d36f,#dca72f);color:#17130a;border-radius:999px;padding:10px 14px;font-size:12px;font-weight:850;cursor:pointer;box-shadow:0 5px 16px #0005}.install-app:hover{filter:brightness(1.08)}.install-app:focus-visible{outline:2px solid #fff;outline-offset:3px}.brand-copy{min-width:0}@media(max-width:390px){.install-app{padding:9px 10px;font-size:11px}header{gap:8px}}
 
-/* Search usability fix: keep the worldwide search prominent on phones and desktop */
+/* Search usability fix: keep the PNG catalogue search prominent on phones and desktop */
 .searchrow{width:100%;max-width:920px;margin:18px auto 12px;gap:10px}
 .searchbox{min-height:58px;flex:1 1 auto}
 .searchbox input{min-height:54px;font-size:17px}
-.searchbtn,.youtube-search-btn{min-height:54px;padding:13px 17px;font-size:14px}
+.searchbtn{min-height:54px;padding:13px 17px;font-size:14px}
 @media(max-width:649px){
  .searchrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;top:66px;padding:9px 0}
  .searchbox{grid-column:1/-1;width:100%;min-height:62px;padding:0 14px}
  .searchbox input{min-width:0;width:100%;min-height:58px;font-size:17px}
- .searchbtn,.youtube-search-btn{width:100%;min-width:0;min-height:48px;padding:11px 8px;font-size:13px;white-space:nowrap}
+ .searchbtn{width:100%;min-width:0;min-height:48px;padding:11px 8px;font-size:13px;white-space:nowrap}
 }
 </style></head>
 <body>
 <header><img src="icon.svg" alt="PNG Music & Culture logo" onerror="this.style.display='none'"><div class="brand-copy"><h1>PNG Music & Culture</h1><p>One Nation • Many Cultures • One Sound</p></div><button id="installApp" class="install-app" type="button" aria-label="Install PNG Music and Culture app">＋ Install</button></header>
 <main class="wrap">
 <section class="hero"><div class="tag">PAPUA NEW GUINEA MUSIC, PEOPLE & HERITAGE</div><h2>Discover. Support. Promote PNG Artists.</h2><p>A platform built to put Papua New Guinea music, films, filmmakers and culture in the spotlight. Discover artists, listen to approved songs, watch official music videos, explore movies and thrillers, follow creators and submit authorised entertainment for promotion.</p></section>
-<div class="searchrow" role="search"><label class="searchbox" style="margin:0">🔎 <input id="searchInput" type="search" placeholder="Search worldwide for any song, artist, video, movie or creator…" aria-label="Search the PNG catalogue for songs, music videos, movies, thrillers, artists, albums and culture" autocomplete="off"><button class="clear-search" id="clearSearch" type="button" aria-label="Clear search" title="Clear search" hidden>×</button></label><button class="searchbtn" id="searchButton" type="button">Search PNG</button><button class="youtube-search-btn" id="youtubeSearchButton" type="button">🌍 Worldwide Search</button></div><p class="search-hint">Search the PNG Music &amp; Culture library here, or tap Worldwide Search to find songs, artists, channels, music videos, movies and trailers across YouTube worldwide.</p><div class="search-shortcuts" aria-label="Quick search categories"><button type="button" data-search-filter="songs">♫ Songs</button><button type="button" data-search-filter="videos">▶ Music videos</button><button type="button" data-search-filter="artists">🎤 Artists & bands</button><button type="button" data-search-filter="albums">💿 Albums</button><button type="button" data-search-filter="movies">🎬 Movies</button><button type="button" data-search-filter="thrillers">🕵️ Thrillers</button><button type="button" data-search-filter="all">All entertainment</button></div>
+<div class="searchrow" role="search"><label class="searchbox" style="margin:0">🔎 <input id="searchInput" type="search" placeholder="Search PNG songs, artists, videos, movies or culture…" aria-label="Search the PNG catalogue for songs, music videos, movies, thrillers, artists, albums and culture" autocomplete="off"><button class="clear-search" id="clearSearch" type="button" aria-label="Clear search" title="Clear search" hidden>×</button></label><button class="searchbtn" id="searchButton" type="button">Search PNG</button></div><p class="search-hint">Search songs, artists, bands, music videos, movies and culture in the PNG Music &amp; Culture catalogue.</p><div class="search-shortcuts" aria-label="Quick search categories"><button type="button" data-search-filter="songs">♫ Songs</button><button type="button" data-search-filter="videos">▶ Music videos</button><button type="button" data-search-filter="artists">🎤 Artists & bands</button><button type="button" data-search-filter="albums">💿 Albums</button><button type="button" data-search-filter="movies">🎬 Movies</button><button type="button" data-search-filter="thrillers">🕵️ Thrillers</button><button type="button" data-search-filter="all">All entertainment</button></div>
 <nav class="tabs" aria-label="Categories"><button class="active" data-filter="all">All</button><button data-filter="songs">Songs</button><button data-filter="artists">Artists</button><button data-filter="albums">Albums</button><button data-filter="videos">Music videos</button><button data-filter="movies">Movies</button><button data-filter="thrillers">Thrillers</button><button data-filter="culture">Culture</button><button data-filter="events">Events</button></nav>
 <div class="discovery-tools"><label class="muted" for="sortOrder">Browse order</label><select id="sortOrder" aria-label="Browse order"><option value="latest">Latest added</option><option value="oldest">Oldest added</option></select><span class="muted">Search older classics by title, artist or year when listed.</span></div><div class="island-chips" aria-label="Pacific Island search shortcuts"><button data-island="Papua New Guinea">🇵🇬 PNG</button><button data-island="Fiji">Fiji</button><button data-island="Solomon Islands">Solomon Islands</button><button data-island="Vanuatu">Vanuatu</button><button data-island="Samoa">Samoa</button><button data-island="Tonga">Tonga</button><button data-island="New Caledonia">New Caledonia</button><button data-island="Kiribati">Kiribati</button></div>
 <div class="head"><h3 id="sectionTitle">Videos and music for you</h3><small id="resultCount">Connecting…</small></div>
@@ -309,7 +309,7 @@ function search(){
  $('status').textContent=query?'Searching songs, music videos, movies, thrillers, artists, bands and culture…':'Showing the full music and culture catalogue.';
  render();
 }
-function submitSearch(){search();if(query){const terms=normalizeSearch(query).split(' ').filter(Boolean);const matches=records.filter(x=>terms.every(term=>searchText(x).includes(term)));$('status').textContent=matches.length?('Found '+matches.length+' matching item'+(matches.length===1?'':'s')+' in the PNG Music & Culture catalogue.'):('Searching the worldwide music and video catalogue for “'+query+'”…');openWorldwideYouTubeSearch();}}
+function submitSearch(){search();if(query){const terms=normalizeSearch(query).split(' ').filter(Boolean);const matches=records.filter(x=>terms.every(term=>searchText(x).includes(term)));$('status').textContent=matches.length?('Found '+matches.length+' matching item'+(matches.length===1?'':'s')+' in the PNG Music & Culture catalogue.'):'No matching items in the PNG Music & Culture catalogue yet. Try another title or artist.';}}
 function clearSearch(){
  $('searchInput').value='';
  $('clearSearch').hidden=true;
@@ -333,37 +333,6 @@ function extractYouTubeId(value){
 $('sortOrder').addEventListener('change',e=>{sortOrder=e.target.value;render()});
 $('playerArea').addEventListener('click',e=>{const b=e.target.closest('[data-watch-artist]');if(!b)return;artistFocus={id:b.dataset.watchArtist,name:b.dataset.watchName||'Artist'};query='';$('searchInput').value='';filter='all';document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x.dataset.filter==='all'));render();$('results').scrollIntoView({behavior:'smooth',block:'start'});});
 document.querySelectorAll('[data-island]').forEach(b=>b.addEventListener('click',()=>{$('searchInput').value=b.dataset.island;search();$('searchInput').focus()}));
-async function openWorldwideYouTubeSearch(){
- const term=$('searchInput').value.trim();
- if(!term){$('searchInput').focus();$('status').textContent='Type any song, artist, band, movie or creator name first.';return}
- const button=$('youtubeSearchButton');button.disabled=true;button.textContent='Searching worldwide…';$('status').textContent='Searching worldwide videos, music, artists and creators…';
- trackEvent('youtube_search');
- try{
-  const response=await fetch(SUPABASE_URL+'/functions/v1/worldwide-search',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({query:term,maxResults:12})});
-  const payload=await response.json();
-  if(!response.ok)throw new Error(payload.error||'Worldwide search could not be completed.');
-  const results=Array.isArray(payload.results)?payload.results:[];
-  query=term;artistFocus=null;filter='all';
-  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x.dataset.filter==='all'));
-  $('sectionTitle').textContent='Worldwide results for “'+term.replace(/[<>]/g,'')+'”';
-  if(!results.length){$('results').innerHTML='';$('results').hidden=true;$('empty').hidden=false;$('empty').textContent='No worldwide video results found. Try another spelling or search term.';$('resultCount').textContent='0 results';}
-  else{
-   $('empty').hidden=true;$('results').hidden=false;$('resultCount').textContent=results.length+' worldwide results';
-   $('results').innerHTML=results.map(item=>{
-    const title=safe(item.title),artist=safe(item.channelTitle),videoUrl='https://www.youtube.com/watch?v='+item.videoId;
-    const thumb=item.thumbnail?'<img loading="lazy" src="'+safe(item.thumbnail)+'" alt="" style="width:100%;height:100%;object-fit:cover">':'▶';
-    return '<article class="item"><div class="art"><button class="art-open" data-type="videos" data-url="'+videoUrl+'" data-title="'+title+'" data-artist-name="'+artist+'" aria-label="Play '+title+'">'+thumb+'</button></div><div class="info"><strong>'+title+'</strong><span>'+artist+'</span><button class="play" data-type="videos" data-url="'+videoUrl+'" data-title="'+title+'" data-artist-name="'+artist+'">▶ Watch now</button></div></article>';
-   }).join('');
-  }
-  $('status').textContent='Worldwide YouTube results. Playback uses the creator’s official YouTube video; availability depends on the owner’s settings.';
-  $('results').scrollIntoView({behavior:'smooth',block:'start'});
- }catch(error){
-  $('status').textContent=(error.message||'Worldwide search is temporarily unavailable.')+' You can still search directly on YouTube.';
-  const fallback='https://www.youtube.com/results?search_query='+encodeURIComponent(term);
-  $('empty').hidden=false;$('results').hidden=true;$('empty').innerHTML='Worldwide in-app search needs its secure API key configured. <a href="'+fallback+'" target="_blank" rel="noopener noreferrer" style="color:#f5c451">Open these results on YouTube ↗</a>';
- }finally{button.disabled=false;button.textContent='🌍 Worldwide Search'}
-}
-$('youtubeSearchButton').addEventListener('click',openWorldwideYouTubeSearch);
 $('searchButton').addEventListener('click',submitSearch);$('clearSearch').addEventListener('click',clearSearch);$('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submitSearch()}if(e.key==='Escape'){clearSearch()}});$('searchInput').addEventListener('input',search);$('searchInput').addEventListener('search',search);document.querySelectorAll('[data-search-filter]').forEach(b=>b.addEventListener('click',()=>{const target=b.dataset.searchFilter;document.querySelector('[data-filter="'+target+'"]').click();$('results').scrollIntoView({behavior:'smooth',block:'start'})}));
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');filter=b.dataset.filter;query='';artistFocus=null;$('searchInput').value='';$('sectionTitle').textContent=filter==='all'?'Videos and music for you':'Explore '+filter;render()}));
 $('results').addEventListener('click',async e=>{

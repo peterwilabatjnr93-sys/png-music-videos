@@ -297,6 +297,7 @@ function search(){
  $('status').textContent=query?'Searching songs, music videos, movies, thrillers, artists, bands and culture…':'Showing the full music and culture catalogue.';
  render();
 }
+function submitSearch(){search();if(query&&!records.some(x=>normalizeSearch(query).split(' ').filter(Boolean).every(term=>searchText(x).includes(term)))){ $('status').textContent='No match in the PNG library. Searching worldwide on YouTube…';openWorldwideYouTubeSearch();}}
 function clearSearch(){
  $('searchInput').value='';
  $('clearSearch').hidden=true;
@@ -322,7 +323,7 @@ $('playerArea').addEventListener('click',e=>{const b=e.target.closest('[data-wat
 document.querySelectorAll('[data-island]').forEach(b=>b.addEventListener('click',()=>{$('searchInput').value=b.dataset.island;search();$('searchInput').focus()}));
 function openWorldwideYouTubeSearch(){const term=$('searchInput').value.trim();if(!term){$('searchInput').focus();$('status').textContent='Type any song, artist, band, movie or creator name first.';return}const url='https://www.youtube.com/results?search_query='+encodeURIComponent(term);trackEvent('youtube_search');window.location.href=url;}
 $('youtubeSearchButton').addEventListener('click',openWorldwideYouTubeSearch);
-$('searchButton').addEventListener('click',search);$('searchButton').addEventListener('click',()=>{if(query&&$('results').hidden){ $('status').textContent='No match in the local catalogue. Opening worldwide YouTube results…';openWorldwideYouTubeSearch(); }});$('clearSearch').addEventListener('click',clearSearch);$('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search()}if(e.key==='Escape'){clearSearch()}});$('searchInput').addEventListener('input',search);$('searchInput').addEventListener('search',search);document.querySelectorAll('[data-search-filter]').forEach(b=>b.addEventListener('click',()=>{const target=b.dataset.searchFilter;document.querySelector('[data-filter="'+target+'"]').click();$('results').scrollIntoView({behavior:'smooth',block:'start'})}));
+$('searchButton').addEventListener('click',submitSearch);$('clearSearch').addEventListener('click',clearSearch);$('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submitSearch()}if(e.key==='Escape'){clearSearch()}});$('searchInput').addEventListener('input',search);$('searchInput').addEventListener('search',search);document.querySelectorAll('[data-search-filter]').forEach(b=>b.addEventListener('click',()=>{const target=b.dataset.searchFilter;document.querySelector('[data-filter="'+target+'"]').click();$('results').scrollIntoView({behavior:'smooth',block:'start'})}));
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');filter=b.dataset.filter;query='';artistFocus=null;$('searchInput').value='';$('sectionTitle').textContent=filter==='all'?'Videos and music for you':'Explore '+filter;render()}));
 $('results').addEventListener('click',async e=>{
  const action=e.target.closest('button[data-action]');

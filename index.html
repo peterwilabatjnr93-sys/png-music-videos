@@ -116,12 +116,12 @@ header:after{left:0;right:0;bottom:0;height:2px}
 .artist-detail{grid-column:1/-1;background:linear-gradient(110deg,#321014,#111a16 55%,#07512d);border:1px solid #806b39;border-radius:16px;padding:18px;margin-bottom:4px}
 .artist-detail h2{margin:12px 0 5px;font-size:clamp(22px,4vw,30px)}
 .artist-detail p{color:#d0dbd3;line-height:1.5;margin:6px 0}
-.art-open{display:grid;place-items:center;width:100%;height:100%;min-height:110px;padding:0;border:0;background:transparent;color:inherit;cursor:pointer}.art-open img{width:100%;height:100%;object-fit:cover}.media-title{cursor:pointer}.media-title:hover{color:var(--png-gold);text-decoration:underline}</style></head>
+.art-open{display:grid;place-items:center;width:100%;height:100%;min-height:110px;padding:0;border:0;background:transparent;color:inherit;cursor:pointer}.art-open img{width:100%;height:100%;object-fit:cover}.media-title{cursor:pointer}.media-title:hover{color:var(--png-gold);text-decoration:underline}\n.clear-search{border:0;background:transparent;color:#fff;font-size:24px;line-height:1;padding:6px 9px;cursor:pointer}.search-shortcuts{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:thin}.search-shortcuts button{flex:0 0 auto;border:1px solid #405044;background:#142019;color:#f3d47e;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer}.search-shortcuts button:focus-visible,.clear-search:focus-visible,.searchbtn:focus-visible{outline:2px solid #ffdf82;outline-offset:3px}.search-hint{font-size:11px;color:#b7c5bc;margin:-3px 2px 8px}\n</style></head>
 <body>
 <header><img src="icon.svg" alt="PNG Music & Culture logo" onerror="this.style.display='none'"><div><h1>PNG Music & Culture</h1><p>One Nation • Many Cultures • One Sound</p></div></header>
 <main class="wrap">
 <section class="hero"><div class="tag">PAPUA NEW GUINEA MUSIC, PEOPLE & HERITAGE</div><h2>Discover. Support. Promote PNG Artists.</h2><p>A platform built to put Papua New Guinea musicians, singers, bands and culture in the spotlight. Discover artist profiles, hear their approved songs, watch official music videos, follow creators and submit music for promotion.</p></section>
-<div class="searchrow"><label class="searchbox" style="margin:0">🔎 <input id="searchInput" type="search" placeholder="Search songs, videos, artists, countries or islands..." aria-label="Search videos songs and artists"></label><button class="searchbtn" id="searchButton">Search</button></div>
+<div class="searchrow" role="search"><label class="searchbox" style="margin:0">🔎 <input id="searchInput" type="search" placeholder="Find a PNG song, music video, artist or band…" aria-label="Search all songs, music videos, artists, albums and culture" autocomplete="off"><button class="clear-search" id="clearSearch" type="button" aria-label="Clear search" title="Clear search" hidden>×</button></label><button class="searchbtn" id="searchButton" type="button">Search</button></div><p class="search-hint">Search everything in one place — song titles, artists, bands, albums, music videos, genres and locations. Results update as you type.</p><div class="search-shortcuts" aria-label="Quick search categories"><button type="button" data-search-filter="songs">♫ Songs</button><button type="button" data-search-filter="videos">▶ Music videos</button><button type="button" data-search-filter="artists">🎤 Artists & bands</button><button type="button" data-search-filter="albums">💿 Albums</button><button type="button" data-search-filter="all">All music</button></div>
 <nav class="tabs" aria-label="Categories"><button class="active" data-filter="all">All</button><button data-filter="songs">Songs</button><button data-filter="artists">Artists</button><button data-filter="albums">Albums</button><button data-filter="videos">Videos</button><button data-filter="culture">Culture</button><button data-filter="events">Events</button></nav>
 <div class="discovery-tools"><label class="muted" for="sortOrder">Browse order</label><select id="sortOrder" aria-label="Browse order"><option value="latest">Latest added</option><option value="oldest">Oldest added</option></select><span class="muted">Search older classics by title, artist or year when listed.</span></div><div class="island-chips" aria-label="Pacific Island search shortcuts"><button data-island="Papua New Guinea">🇵🇬 PNG</button><button data-island="Fiji">Fiji</button><button data-island="Solomon Islands">Solomon Islands</button><button data-island="Vanuatu">Vanuatu</button><button data-island="Samoa">Samoa</button><button data-island="Tonga">Tonga</button><button data-island="New Caledonia">New Caledonia</button><button data-island="Kiribati">Kiribati</button></div>
 <div class="head"><h3 id="sectionTitle">Videos and music for you</h3><small id="resultCount">Connecting…</small></div>
@@ -282,9 +282,16 @@ function search(){
  artistFocus=null;
  query=String($('searchInput').value||'').trim();
  filter='all';
+ $('clearSearch').hidden=!query;
  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.filter==='all'));
- $('status').textContent=query?'Searching all artists, songs, albums, videos and culture…':'Showing the full music and culture catalogue.';
+ $('status').textContent=query?'Searching all songs, music videos, artists, bands, albums and culture…':'Showing the full music and culture catalogue.';
  render();
+}
+function clearSearch(){
+ $('searchInput').value='';
+ $('clearSearch').hidden=true;
+ search();
+ $('searchInput').focus();
 }
 function extractYouTubeId(value){
  try{
@@ -302,7 +309,7 @@ function extractYouTubeId(value){
 }
 $('sortOrder').addEventListener('change',e=>{sortOrder=e.target.value;render()});
 document.querySelectorAll('[data-island]').forEach(b=>b.addEventListener('click',()=>{$('searchInput').value=b.dataset.island;search();$('searchInput').focus()}));
-$('searchButton').addEventListener('click',search);$('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search()}});$('searchInput').addEventListener('input',search);$('searchInput').addEventListener('search',search);
+$('searchButton').addEventListener('click',search);$('clearSearch').addEventListener('click',clearSearch);$('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search()}if(e.key==='Escape'){clearSearch()}});$('searchInput').addEventListener('input',search);$('searchInput').addEventListener('search',search);document.querySelectorAll('[data-search-filter]').forEach(b=>b.addEventListener('click',()=>{const target=b.dataset.searchFilter;document.querySelector('[data-filter="'+target+'"]').click();$('results').scrollIntoView({behavior:'smooth',block:'start'})}));
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');filter=b.dataset.filter;query='';artistFocus=null;$('searchInput').value='';$('sectionTitle').textContent=filter==='all'?'Videos and music for you':'Explore '+filter;render()}));
 $('results').addEventListener('click',async e=>{
  const action=e.target.closest('button[data-action]');

@@ -1,1 +1,24 @@
-{"name":"PNG Music & Culture","short_name":"PNG Culture","start_url":"./index.html","scope":"./","display":"standalone","background_color":"#090b0c","theme_color":"#101114","description":"Discover PNG music, artists, videos and culture.","icons":[{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{
+  "name": "PNG Music & Culture",
+  "short_name": "PNG Music",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090b0c",
+  "theme_color": "#101114",
+  "description": "Discover PNG music, artists, music videos and culture from Papua New Guinea and around the world.",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": [
+    "music",
+    "entertainment",
+    "social"
+  ]
+}

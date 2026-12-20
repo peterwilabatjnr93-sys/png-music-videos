@@ -297,7 +297,7 @@ function search(){
  $('status').textContent=query?'Searching songs, music videos, movies, thrillers, artists, bands and culture…':'Showing the full music and culture catalogue.';
  render();
 }
-function submitSearch(){search();if(query&&!records.some(x=>normalizeSearch(query).split(' ').filter(Boolean).every(term=>searchText(x).includes(term)))){ $('status').textContent='No match in the PNG library. Searching worldwide on YouTube…';openWorldwideYouTubeSearch();}}
+function submitSearch(){search();if(query){const terms=normalizeSearch(query).split(' ').filter(Boolean);const matches=records.filter(x=>terms.every(term=>searchText(x).includes(term)));$('status').textContent=matches.length?('Found '+matches.length+' matching item'+(matches.length===1?'':'s')+' in the PNG Music & Culture catalogue.'):('No match for “'+query+'” in the PNG catalogue. Try a shorter spelling, or press ▶ YouTube to search the worldwide YouTube catalogue without leaving this page automatically.');}}
 function clearSearch(){
  $('searchInput').value='';
  $('clearSearch').hidden=true;

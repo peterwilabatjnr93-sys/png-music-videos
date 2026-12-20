@@ -205,13 +205,14 @@ function card(type,item){
  const media=(item.audio_url||item.video_url||'').trim();
  const cover=item.artistProfile?.image_url||item.image_url||item.artists?.image_url||item.cover_url||'';
  const artistAction='data-action="artist" data-id="'+safe(item.id||'')+'" data-artist="'+safe(item.name||title)+'"';
+ const albumAction='data-action="album" data-album="'+safe(title)+'"';
  const mediaAction='data-type="'+type+'" data-url="'+safe(media)+'" data-title="'+safe(title)+'"';
  const artwork=cover?'<img class="artist-photo" loading="lazy" src="'+safe(cover)+'" alt="'+safe(artist)+'" onerror="this.remove()">':emoji;
- const artworkMarkup=(type==='artists')?'<button class="art-open" '+artistAction+' aria-label="Open '+safe(title)+'">'+artwork+'</button>':(media?'<button class="art-open" '+mediaAction+' aria-label="Play '+safe(title)+'">'+artwork+'</button>':'<div class="art-open">'+artwork+'</div>');
+ const artworkMarkup=(type==='artists')?'<button class="art-open" '+artistAction+' aria-label="Open '+safe(title)+'">'+artwork+'</button>':type==='albums'?'<button class="art-open" '+albumAction+' aria-label="View '+safe(title)+' album tracks">'+artwork+'</button>':(media?'<button class="art-open" '+mediaAction+' aria-label="Play '+safe(title)+'">'+artwork+'</button>':'<div class="art-open">'+artwork+'</div>');
  const engagement=(type==='songs'||type==='videos')?'<div class="engagement"><button class="engage" data-action="like" data-kind="'+type+'" data-id="'+safe(item.id)+'">❤️ '+likeCount(type,item.id)+' Likes</button></div>':'';
  const follow=type==='artists'&&item.id?'<div class="engagement"><span class="muted">'+followCount(item.id)+' followers</span><button class="engage" data-action="follow" data-id="'+safe(item.id)+'">'+(artistUser&&followRows.some(x=>x.artist_id===item.id&&x.user_id===artistUser.id)?'Following':'＋ Follow')+'</button></div>':'';
- const titleMarkup=type==='artists'?'<button class="artist-name" '+artistAction+'>'+safe(title)+'</button>':(type==='songs'||type==='videos')&&media?'<button class="artist-name media-title" '+mediaAction+'>'+safe(title)+'</button>':'<strong>'+safe(title)+'</strong>';
- const playButton=media?'<button class="play" '+mediaAction+'>'+(type==='videos'?'▶ Watch video':/(youtube\.com|youtu\.be)/i.test(media)?'▶ Play on YouTube':'♫ Play song')+'</button>':(type==='songs'?'<span class="muted">🎵 No playable audio link yet — artist submission needed</span>':type==='artists'?'<button class="play" '+artistAction+'>♫ View artist &amp; all tracks</button>':'<span class="muted">Media link not added yet</span>');
+ const titleMarkup=type==='artists'?'<button class="artist-name" '+artistAction+'>'+safe(title)+'</button>':type==='albums'?'<button class="artist-name media-title" '+albumAction+'>'+safe(title)+'</button>':(type==='songs'||type==='videos')&&media?'<button class="artist-name media-title" '+mediaAction+'>'+safe(title)+'</button>':'<strong>'+safe(title)+'</strong>';
+ const playButton=media?'<button class="play" '+mediaAction+'>'+(type==='videos'?'▶ Watch video':/(youtube\.com|youtu\.be)/i.test(media)?'▶ Play on YouTube':'♫ Play song')+'</button>':type==='albums'?'<button class="play" '+albumAction+'>♫ View album tracks</button>':(type==='songs'?'<span class="muted">🎵 No playable audio link yet — artist submission needed</span>':type==='artists'?'<button class="play" '+artistAction+'>♫ View artist &amp; all tracks</button>':'<span class="muted">Media link not added yet</span>');
  return '<article class="item"><div class="art">'+artworkMarkup+'</div><div class="info">'+(type==='songs'?'<span class="track-icon" aria-hidden="true">♫</span>':'')+titleMarkup+'<span>'+safe(type==='artists'?(item.location||'Papua New Guinea'):(artist+(item.genre?' • '+item.genre:'')))+'</span>'+(type==='artists'?'<button class="play" '+artistAction+'>♫ View artist &amp; all tracks</button>':playButton)+engagement+follow+'</div></article>';
 }
 function normalizeSearch(value){return String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim()}
@@ -261,7 +262,8 @@ async function load(){
   ]);
   const resultAt=i=>loaded[i].status==='fulfilled'?loaded[i].value:[];
   if(loaded[0].status==='rejected'||loaded[1].status==='rejected')throw new Error('Could not load the core artists and songs catalogue: '+(loaded[0].reason?.message||loaded[1].reason?.message||'database request failed'));
-  const songs=resultAt(0),artists=resultAt(1),albums=resultAt(2),videos=resultAt(3),culture=resultAt(4),events=resultAt(5),approvedSubs=resultAt(6);
+  const songs=resultAt(0),artists=resultAt(1),storedAlbums=resultAt(2),videos=resultAt(3),culture=resultAt(4),events=resultAt(5),approvedSubs=resultAt(6);
+  const albums=storedAlbums.length?storedAlbums:[...new Map(songs.filter(x=>x.album&&x.album.trim()).map(x=>[x.album.trim().toLowerCase()+'::'+(x.artist_id||''),{id:'derived-'+x.id,title:x.album.trim(),artist_id:x.artist_id,cover_url:x.cover_url,created_at:x.created_at}])).values()];
   const optionalErrors=loaded.slice(2).filter(x=>x.status==='rejected').length;
   const artistById=Object.fromEntries(artists.map(x=>[x.id,x]));
   const attachArtist=x=>({...x,artistProfile:x.artist_id?artistById[x.artist_id]:null,artist_name:x.artist_name||(x.artist_id?artistById[x.artist_id]?.name:null)||x.artists?.name||null,image_url:x.image_url||(x.artist_id?artistById[x.artist_id]?.image_url:null)||x.artists?.image_url||null});
@@ -308,6 +310,7 @@ $('results').addEventListener('click',async e=>{
   const kind=action.dataset.action,id=action.dataset.id;
   if(kind==='backArtists'){artistFocus=null;filter='artists';document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x.dataset.filter==='artists'));render();return}
   if(kind==='artist'){artistFocus={id,name:action.dataset.artist||'Artist'};query='';$('searchInput').value='';filter='all';document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x.dataset.filter==='all'));render();window.scrollTo({top:0,behavior:'smooth'});return}
+  if(kind==='album'){artistFocus=null;filter='all';query=action.dataset.album||'';$('searchInput').value=query;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x.dataset.filter==='all'));$('sectionTitle').textContent='Album and matching tracks';render();$('results').scrollIntoView({behavior:'smooth',block:'start'});return}
   if(kind==='like'){
    if(likeRows.some(x=>x.content_type===action.dataset.kind&&x.content_id===id&&x.visitor_id===visitorId())){action.textContent='❤️ '+likeCount(action.dataset.kind,id)+' Liked';return}
    action.disabled=true;

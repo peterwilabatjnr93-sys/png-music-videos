@@ -137,6 +137,16 @@ header:after{left:0;right:0;bottom:0;height:2px}
  .searchbox input{min-width:0;width:100%;min-height:58px;font-size:17px}
  .searchbtn{width:100%;min-width:0;min-height:48px;padding:11px 8px;font-size:13px;white-space:nowrap}
 }
+
+/* Spotify-inspired artist discography: original PNG Music & Culture styling */
+.artist-spotify-hero{position:relative;min-height:230px;display:flex;align-items:flex-end;overflow:hidden;border:1px solid #3b4a3e;border-radius:18px;margin:8px 0 18px;padding:22px;background:linear-gradient(115deg,#4a1119,#17251c 55%,#07512d)}
+.artist-hero-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.42;filter:saturate(.8)}
+.artist-hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,#080d0bdc,#080d0b55 75%),linear-gradient(0deg,#080d0bcc,transparent 80%)}
+.artist-hero-copy{position:relative;z-index:1}.artist-hero-copy h2{font-size:clamp(34px,7vw,64px);line-height:1;margin:10px 0 8px;letter-spacing:-1.5px}.artist-hero-copy p{margin:0 0 8px;color:#d5e0d8}.artist-hero-copy b{font-size:13px;color:#f5d77f}.artist-kicker{font-size:10px;font-weight:850;letter-spacing:1.7px;color:#f5d77f;margin-top:16px}.artist-bio{color:#cbd6ce;line-height:1.6;margin:0 2px 18px}
+.artist-section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:22px 2px 10px}.artist-section-heading h3{font-size:20px;margin:0}.artist-section-heading span{font-size:12px;color:#aebbb3}
+.artist-track-list{border-top:1px solid #29372e}.artist-track-row{display:flex;align-items:center;gap:12px;min-height:65px;padding:8px 10px;border-bottom:1px solid #26342b}.artist-track-row:hover{background:#ffffff09}.track-number{width:20px;text-align:center;color:#aebbb3;font-variant-numeric:tabular-nums}.track-row-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:8px;background:linear-gradient(135deg,#741b25,#07512d);color:#f5d77f;font-size:20px}.track-row-main{min-width:0;flex:1}.track-row-main b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.track-row-main small{display:block;margin-top:3px;color:#aebbb3;font-size:11px}.track-row-genre{font-size:11px;color:#aebbb3;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.track-row-play{width:36px;height:36px;border-radius:50%;border:1px solid #8b7441;background:#1c3828;color:#f5d77f;font-weight:800;cursor:pointer}.track-row-play:disabled{opacity:.25;cursor:not-allowed}.artist-album-grid,.artist-video-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.artist-album-grid .item,.artist-video-grid .item{min-width:0}
+@media(min-width:700px){.artist-album-grid,.artist-video-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.artist-track-row{padding:10px 14px}.track-row-genre{max-width:190px}}
+@media(max-width:430px){.artist-spotify-hero{min-height:195px;padding:17px}.track-row-genre{display:none}.artist-track-row{gap:8px;padding:8px 6px}.track-row-main b{font-size:13px}}
 </style></head>
 <body>
 <header><img src="icon.svg" alt="PNG Music & Culture logo" onerror="this.style.display='none'"><div class="brand-copy"><h1>PNG Music & Culture</h1><p>One Nation • Many Cultures • One Sound</p></div><button id="installApp" class="install-app" type="button" aria-label="Install PNG Music and Culture app">＋ Install</button></header>
@@ -256,8 +266,13 @@ function render(){
   const profile=filtered.find(x=>x.type==='artists');
   const tracks=filtered.filter(x=>x.type==='songs');
   const videos=filtered.filter(x=>x.type==='videos');
-  const header=profile?'<div class="artist-detail"><button class="engage" data-action="backArtists">← All artists</button><h2>'+safe(profile.name)+'</h2><p>'+safe(profile.location||'Papua New Guinea')+'</p>'+(profile.bio?'<p>'+safe(profile.bio)+'</p>':'')+'<b>'+tracks.length+' approved tracks • '+videos.length+' music videos</b><p class="muted">Choose a track below to listen. Only approved releases appear in the public catalogue.</p></div>':'';
-  $('results').innerHTML=header+filtered.map(x=>card(x.type,x)).join('');
+  const albums=filtered.filter(x=>x.type==='albums');
+  const cover=profile?.image_url?'<img class="artist-hero-photo" src="'+safe(profile.image_url)+'" alt="'+safe(profile.name)+'" onerror="this.remove()">':'';
+  const header=profile?'<section class="artist-spotify-hero">'+cover+'<div class="artist-hero-shade"></div><div class="artist-hero-copy"><button class="engage" data-action="backArtists">← All artists</button><div class="artist-kicker">PNG MUSIC & CULTURE ARTIST</div><h2>'+safe(profile.name)+'</h2><p>'+safe(profile.location||'Papua New Guinea')+'</p><b>'+tracks.length+' tracks · '+albums.length+' albums · '+videos.length+' videos</b></div></section>'+(profile.bio?'<p class="artist-bio">'+safe(profile.bio)+'</p>':'')+'<div class="artist-section-heading"><h3>Popular tracks</h3><span>'+tracks.length+' songs</span></div>':'';
+  const trackRows=tracks.map((x,i)=>'<div class="artist-track-row"><span class="track-number">'+(i+1)+'</span><span class="track-row-icon">♫</span><div class="track-row-main"><b>'+safe(x.title)+'</b><small>'+safe(x.album||profile.name)+'</small></div><span class="track-row-genre">'+safe(x.genre||'PNG music')+'</span><button class="track-row-play" '+('data-type="songs" data-url="'+safe(x.audio_url||'')+'" data-title="'+safe(x.title)+'" data-artist-id="'+safe(x.artist_id||profile.id)+'" data-artist-name="'+safe(profile.name)+'"')+' '+(!x.audio_url?'disabled':'')+' aria-label="Play '+safe(x.title)+'">▶</button></div>').join('');
+  const albumSection=albums.length?'<div class="artist-section-heading"><h3>Albums & releases</h3><span>'+albums.length+' releases</span></div><div class="artist-album-grid">'+albums.map(x=>card('albums',x)).join('')+'</div>':'';
+  const videoSection=videos.length?'<div class="artist-section-heading"><h3>Music videos</h3><span>'+videos.length+' videos</span></div><div class="artist-video-grid">'+videos.map(x=>card('videos',x)).join('')+'</div>':'';
+  $('results').innerHTML=header+(tracks.length?'<div class="artist-track-list">'+trackRows+'</div>':'<div class="empty">No approved songs are linked to this artist yet. Check back after an authorised release is added.</div>')+albumSection+videoSection;
  }else{
   if(filter==='artists'&&!query)filtered.sort((x,y)=>(x.name||'').localeCompare(y.name||'',undefined,{sensitivity:'base'}));
   else if(sortOrder==='oldest')filtered.sort((x,y)=>new Date(x.created_at||x.event_date||0)-new Date(y.created_at||y.event_date||0));

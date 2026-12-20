@@ -121,9 +121,11 @@ header:after{left:0;right:0;bottom:0;height:2px}
 .watch-page{margin:22px 0 26px;background:#111a16;border:1px solid #3b4a3e;border-radius:18px;overflow:hidden;box-shadow:0 16px 42px #0007}.watch-player{position:relative;width:100%;aspect-ratio:16/9;background:#000}.watch-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.watch-details{padding:17px 18px}.watch-details h2{font-size:clamp(20px,3vw,28px);margin:8px 0 4px}.watch-details p{margin:5px 0;color:#c3d0c7}.watch-label{font-size:10px;letter-spacing:1.5px;color:#f5c451;font-weight:800}.watch-actions{display:flex;gap:9px;flex-wrap:wrap;margin:13px 0}.watch-actions .engage{text-decoration:none;display:inline-flex;align-items:center}
 
 .youtube-search-btn{border:1px solid #9d2631;background:linear-gradient(120deg,#b51f2b,#7e1720);color:#fff;border-radius:13px;padding:11px 15px;font-weight:800;white-space:nowrap;cursor:pointer}.youtube-search-btn:hover{filter:brightness(1.15)}@media(max-width:430px){.searchrow{gap:6px}.searchbtn,.youtube-search-btn{padding:10px 9px;font-size:12px}}
+
+.install-app{margin-left:auto;flex:0 0 auto;border:1px solid #d8b957;background:linear-gradient(120deg,#f7d36f,#dca72f);color:#17130a;border-radius:999px;padding:10px 14px;font-size:12px;font-weight:850;cursor:pointer;box-shadow:0 5px 16px #0005}.install-app:hover{filter:brightness(1.08)}.install-app:focus-visible{outline:2px solid #fff;outline-offset:3px}.brand-copy{min-width:0}@media(max-width:390px){.install-app{padding:9px 10px;font-size:11px}header{gap:8px}}
 </style></head>
 <body>
-<header><img src="icon.svg" alt="PNG Music & Culture logo" onerror="this.style.display='none'"><div><h1>PNG Music & Culture</h1><p>One Nation • Many Cultures • One Sound</p></div></header>
+<header><img src="icon.svg" alt="PNG Music & Culture logo" onerror="this.style.display='none'"><div class="brand-copy"><h1>PNG Music & Culture</h1><p>One Nation • Many Cultures • One Sound</p></div><button id="installApp" class="install-app" type="button" aria-label="Install PNG Music and Culture app">＋ Install</button></header>
 <main class="wrap">
 <section class="hero"><div class="tag">PAPUA NEW GUINEA MUSIC, PEOPLE & HERITAGE</div><h2>Discover. Support. Promote PNG Artists.</h2><p>A platform built to put Papua New Guinea musicians, singers, bands and culture in the spotlight. Discover artist profiles, hear their approved songs, watch official music videos, follow creators and submit music for promotion.</p></section>
 <div class="searchrow" role="search"><label class="searchbox" style="margin:0">🔎 <input id="searchInput" type="search" placeholder="Find a PNG song, music video, artist or band…" aria-label="Search all songs, music videos, artists, albums and culture" autocomplete="off"><button class="clear-search" id="clearSearch" type="button" aria-label="Clear search" title="Clear search" hidden>×</button></label><button class="searchbtn" id="searchButton" type="button">Search PNG</button><button class="youtube-search-btn" id="youtubeSearchButton" type="button">▶ YouTube</button></div><p class="search-hint">Search PNG Music &amp; Culture, or search YouTube's worldwide public catalogue for songs, artists, channels and music videos.</p><div class="search-shortcuts" aria-label="Quick search categories"><button type="button" data-search-filter="songs">♫ Songs</button><button type="button" data-search-filter="videos">▶ Music videos</button><button type="button" data-search-filter="artists">🎤 Artists & bands</button><button type="button" data-search-filter="albums">💿 Albums</button><button type="button" data-search-filter="all">All music</button></div>
@@ -469,6 +471,32 @@ $('submissionForm').addEventListener('submit',async e=>{
  }catch(err){status.textContent=err.message||'Submission failed. Please try again.'}
 });
 
+let deferredInstallPrompt=null;
+const installButton=$('installApp');
+window.addEventListener('beforeinstallprompt',event=>{
+ event.preventDefault();
+ deferredInstallPrompt=event;
+ installButton.textContent='＋ Install app';
+ installButton.setAttribute('aria-label','Install PNG Music and Culture app');
+});
+installButton.addEventListener('click',async()=>{
+ if(deferredInstallPrompt){
+  deferredInstallPrompt.prompt();
+  const choice=await deferredInstallPrompt.userChoice;
+  if(choice?.outcome==='accepted'){installButton.textContent='✓ Installed';installButton.disabled=true;trackEvent('pwa_install_prompt_accepted')}
+  else{installButton.textContent='＋ Install';}
+  deferredInstallPrompt=null;
+  return;
+ }
+ const isIos=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ $('status').textContent=isIos?'To install: open this page in Safari, tap Share, then choose Add to Home Screen.':'To install: in Chrome, open the ⋮ menu and choose Install app or Add to Home screen. If you do not see it, update Chrome and open this site directly in the browser.';
+ trackEvent('pwa_install_help');
+});
+window.addEventListener('appinstalled',()=>{
+ installButton.textContent='✓ Installed';
+ installButton.disabled=true;
+ trackEvent('pwa_installed');
+});
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').then(reg=>reg.update()).catch(()=>{});
 if(artistAccessToken&&artistUser){updateArtistPortal();checkModerator()}
 load();

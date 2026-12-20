@@ -1,4 +1,4 @@
-const CACHE='png-music-v19';
+const CACHE='png-music-v20';
 const APP_SHELL=['./','./index.html','./icon.svg','./manifest.webmanifest'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);

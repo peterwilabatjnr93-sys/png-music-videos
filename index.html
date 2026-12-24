@@ -381,7 +381,7 @@ function clearSearch(){
 }
 function musicSourceInfo(value){
  try{
-  const u=new URL(value),host=u.hostname.toLowerCase().replace(/^www\\./,'');
+  const u=new URL(value),host=u.hostname.toLowerCase().replace(/^www\./,'');
   if(host.includes('bandcamp.com'))return {name:'Bandcamp',message:'Open the official Bandcamp track page. In-app playback requires the official Bandcamp EmbeddedPlayer link.'};
   if(host.includes('amazon.'))return {name:'Amazon Music',message:'Open this official Amazon Music page. Playback may require an account or subscription.'};
   if(host==='qobuz.com'||host.endsWith('.qobuz.com'))return {name:'Qobuz',message:'Open the official Qobuz page. This catalogue link is not a verified direct audio stream.'};
@@ -503,7 +503,8 @@ $('results').addEventListener('click',async e=>{
  }else if(/^https?:\\/\\//i.test(url)){
    const source=musicSourceInfo(url);
    const opened=window.open(url,'_blank','noopener,noreferrer');
-   area.innerHTML='<div class="notice"><b>'+safe(title)+'</b><p><strong>'+(source?safe(source.name):'Official music source')+'</strong></p><p>'+(source?safe(source.message):'This link opens a music webpage, not a direct audio stream.')+'</p><p><a class="engage" href="'+safe(url)+'" target="_blank" rel="noopener noreferrer">Open '+(source?safe(source.name):'music source')+' ↗</a></p><p class="muted">'+(opened?'Original source opened in a new tab.':'Tap the link above to open the original source.')+'</p></div>';
+   const youtubeSearch='https://www.youtube.com/results?search_query='+encodeURIComponent([title,b.dataset.artistName||''].filter(Boolean).join(' '));
+   area.innerHTML='<div class="notice"><b>'+safe(title)+'</b><p><strong>'+(source?safe(source.name):'Official music source')+'</strong></p><p>'+(source?safe(source.message):'This link opens a music webpage, not a direct audio stream.')+'</p><div class="player-tools"><a href="'+safe(url)+'" target="_blank" rel="noopener noreferrer">Open '+(source?safe(source.name):'music source')+' ↗</a><a href="'+safe(youtubeSearch)+'" target="_blank" rel="noopener noreferrer">Find an official YouTube upload ↗</a></div><p class="muted">'+(opened?'Original source opened in a new tab.':'Tap a link above to continue.')+' YouTube search results are not verified until you select the correct upload.</p></div>';
  }else{area.innerHTML='<div class="notice">This track has no playable public link yet. A direct audio/video stream or official YouTube link is needed.</div>'}
  area.insertAdjacentHTML('afterbegin','<button type="button" class="player-close-button" data-close-player aria-label="Close player">✕ <span>Close</span></button>');
  area.style.display='block';

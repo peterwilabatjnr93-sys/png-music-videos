@@ -500,7 +500,7 @@ $('results').addEventListener('click',async e=>{
   media.addEventListener('canplay',()=>{$('mediaStatus').textContent='Media ready. Press play if it did not start automatically.'},{once:true});
   media.addEventListener('error',()=>{$('mediaStatus').textContent='This browser cannot play this format or the source blocked playback. Try Open in VLC for this direct stream.'},{once:true});
   media.play().catch(()=>{$('mediaStatus').textContent='Tap the play control to start, or choose Open in VLC.'});
- }else if(/^https?:\\/\\//i.test(url)){
+ }else if(/^https?:\/\//i.test(url)){
    const source=musicSourceInfo(url);
    const opened=window.open(url,'_blank','noopener,noreferrer');
    const youtubeSearch='https://www.youtube.com/results?search_query='+encodeURIComponent([title,b.dataset.artistName||''].filter(Boolean).join(' '));

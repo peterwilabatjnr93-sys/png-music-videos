@@ -261,7 +261,8 @@ function render(){
   filtered=[...filtered,...related];
  }else{
   const terms=normalizeSearch(query).split(' ').filter(Boolean);
-  filtered=records.filter(x=>(query?true:(filter==='all'||x.type===filter))&&terms.every(term=>searchText(x).includes(term)));\n  if(filter==='artists'&&!query&&artistLetter)filtered=filtered.filter(x=>(x.name||'').trim().toUpperCase().startsWith(artistLetter));
+  filtered=records.filter(x=>(query?true:(filter==='all'||x.type===filter))&&terms.every(term=>searchText(x).includes(term)));
+  if(filter==='artists'&&!query&&artistLetter)filtered=filtered.filter(x=>(x.name||'').trim().toUpperCase().startsWith(artistLetter));
  }
  if(artistFocus){
   filtered.sort((x,y)=>x.type==='artists'?-1:y.type==='artists'?1:(x.title||'').localeCompare(y.title||'',undefined,{sensitivity:'base'}));

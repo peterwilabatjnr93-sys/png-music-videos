@@ -382,6 +382,23 @@ function clearSearch(){
 function extractMusicEmbed(value){
  try{
   const u=new URL(value),host=u.hostname.toLowerCase().replace(/^www\./,'');
+  if(/^music\\.amazon\\./.test(host)){
+   const parts=u.pathname.split('/').filter(Boolean),kind=parts[0],pathId=parts[1];
+   const trackId=u.searchParams.get('trackAsin');
+   const id=(kind==='albums'&&trackId)?trackId:pathId;
+   if(id&&/^[A-Z0-9]{10}$/i.test(id)&&['albums','tracks'].includes(kind)){
+    const markets={
+     'music.amazon.com':['ATVPDKIKX0DER','US'],
+     'music.amazon.co.uk':['A1F83G8C2ARO7P','GB'],
+     'music.amazon.co.jp':['A1VC38T7YXB528','JP'],
+     'music.amazon.in':['A21TJRUUN4KGV','IN'],
+     'music.amazon.com.au':['A39IBJ37TRP1C6','AU'],
+     'music.amazon.ca':['A2EUQ1WTGCTBG2','CA']
+    };
+    const market=markets[host]||markets['music.amazon.com'];
+    return {provider:'Amazon Music',src:'https://'+host+'/embed/'+id+'/?id=pngmusicculture&marketplaceId='+market[0]+'&musicTerritory='+market[1]};
+   }
+  }
   if(host==='open.spotify.com'){
    const parts=u.pathname.split('/').filter(Boolean).filter(x=>!/^intl-[a-z]{2}$/i.test(x));
    if(parts.length>=2&&['track','album','playlist','artist','episode','show'].includes(parts[0]))return {provider:'Spotify',src:'https://open.spotify.com/embed/'+parts.slice(0,2).join('/')};

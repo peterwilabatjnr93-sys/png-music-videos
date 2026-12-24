@@ -382,7 +382,7 @@ function clearSearch(){
 function extractMusicEmbed(value){
  try{
   const u=new URL(value),host=u.hostname.toLowerCase().replace(/^www\./,'');
-  if(/^music\\.amazon\\./.test(host)){
+  if(/^music\.amazon\./.test(host)){
    const parts=u.pathname.split('/').filter(Boolean),kind=parts[0],pathId=parts[1];
    const trackId=u.searchParams.get('trackAsin');
    const id=(kind==='albums'&&trackId)?trackId:pathId;

@@ -389,6 +389,23 @@ function extractMusicEmbed(value){
   if(host==='music.apple.com'){
    return {provider:'Apple Music',src:'https://embed.music.apple.com'+u.pathname+u.search};
   }
+  if(host==='tidal.com'||host==='listen.tidal.com'){
+   const parts=u.pathname.split('/').filter(Boolean);
+   const kindIndex=parts.findIndex(x=>['album','albums','track','tracks','playlist','playlists','video','videos'].includes(x));
+   if(kindIndex>=0&&parts[kindIndex+1]){
+    const kind=parts[kindIndex].replace(/s$/,'');
+    const id=parts.slice(kindIndex+1).find(x=>/^\\d+$/.test(x))||parts[kindIndex+1];
+    const plural={album:'albums',track:'tracks',playlist:'playlists',video:'videos'}[kind];
+    return {provider:'TIDAL',src:'https://embed.tidal.com/'+plural+'/'+encodeURIComponent(id)};
+   }
+  }
+  if(host==='play.anghami.com'||host==='anghami.com'){
+   const parts=u.pathname.split('/').filter(Boolean);
+   const kind=parts[0],id=parts[1];
+   if(['song','album','playlist','artist','video'].includes(kind)&&id){
+    return {provider:'Anghami',src:'https://play.anghami.com/embed/'+kind+'/'+encodeURIComponent(id)};
+   }
+  }
  }catch(e){}
  return null;
 }

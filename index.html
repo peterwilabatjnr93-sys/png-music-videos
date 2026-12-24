@@ -370,6 +370,19 @@ function clearSearch(){
  search();
  $('searchInput').focus();
 }
+function extractMusicEmbed(value){
+ try{
+  const u=new URL(value),host=u.hostname.toLowerCase().replace(/^www\./,'');
+  if(host==='open.spotify.com'){
+   const parts=u.pathname.split('/').filter(Boolean).filter(x=>!/^intl-[a-z]{2}$/i.test(x));
+   if(parts.length>=2&&['track','album','playlist','artist','episode','show'].includes(parts[0]))return {provider:'Spotify',src:'https://open.spotify.com/embed/'+parts.slice(0,2).join('/')};
+  }
+  if(host==='music.apple.com'){
+   return {provider:'Apple Music',src:'https://embed.music.apple.com'+u.pathname+u.search};
+  }
+ }catch(e){}
+ return null;
+}
 function extractYouTubeId(value){
  try{
   const u=new URL(value);
@@ -415,7 +428,10 @@ $('results').addEventListener('click',async e=>{
   const item=records.find(x=>x.title===title);area.innerHTML='<div class="notice"><b>'+safe(item?.title||title)+'</b><p>'+safe(item?.summary||item?.description||item?.content||'Details coming soon.')+'</p><p>'+safe([item?.region,item?.language,item?.venue,item?.event_date].filter(Boolean).join(' • '))+'</p></div>';
  }else if(ytId){
   const artistId=b.dataset.artistId||'',artistName=b.dataset.artistName||'PNG artist';
-  area.innerHTML='<section class="watch-page"><div class="watch-player"><iframe src="https://www.youtube-nocookie.com/embed/'+ytId+'?autoplay=1&playsinline=1&rel=0" title="'+safe(title)+'" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><div class="watch-details"><div><span class="watch-label">PNG MUSIC &amp; CULTURE • NOW PLAYING</span><h2>'+safe(title)+'</h2><p>'+safe(artistName)+'</p></div><div class="watch-actions">'+(artistId?'<button class="engage" data-watch-artist="'+safe(artistId)+'" data-watch-name="'+safe(artistName)+'">🎤 View artist channel</button>':'')+'<a class="engage" href="https://www.youtube.com/watch?v='+ytId+'" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a></div><p class="muted">Official YouTube playback. Availability depends on the video owner allowing embedding and on regional restrictions.</p></div></section>';
+  area.innerHTML='<section class="watch-page"><div class="watch-player"><iframe src="https://www.youtube-nocookie.com/embed/'+ytId+'?autoplay=1&playsinline=1&rel=0" title="'+safe(title)+'" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><div class="watch-details"><div><span class="watch-label">PNG MUSIC &amp; CULTURE • NOW PLAYING</span><h2>'+safe(title)+'</h2><p>'+safe(artistName)+'</p></div><div class="watch-actions">'+(artistId?'<button class="engage" data-watch-artist="'+safe(artistId)+'" data-watch-name="'+safe(artistName)+'">🎤 View artist channel</button>':'')+'<a class="engage" href="https://www.youtube.com/watch?v='+ytId+'" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a></div><p class="muted">YouTube playback. Availability depends on video-owner embedding permissions and regional restrictions.</p></div></section>';
+ }else if(extractMusicEmbed(url)){
+  const embed=extractMusicEmbed(url);
+  area.innerHTML='<section class="watch-page"><div class="watch-details"><span class="watch-label">PNG MUSIC &amp; CULTURE • MUSIC PLAYER</span><h2>'+safe(title)+'</h2><p>Listen using the official '+safe(embed.provider)+' player below.</p></div><div style="width:100%;min-width:280px;background:#171717;border-radius:14px;overflow:hidden"><iframe src="'+safe(embed.src)+'" title="'+safe(title)+' on '+safe(embed.provider)+'" width="100%" height="352" style="border:0;display:block" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe></div><p class="muted">Playback, availability and account requirements are controlled by '+safe(embed.provider)+'.</p><p><a class="engage" href="'+safe(url)+'" target="_blank" rel="noopener noreferrer">Open original music page ↗</a></p></section>';
  }else if(['videos','movies','thrillers'].includes(type)&&/^https?:\/\//i.test(url)){
   area.innerHTML='<div class="notice"><b>Now watching: '+safe(title)+'</b><video controls playsinline preload="metadata" src="'+safe(url)+'" style="width:100%;max-height:65vh;margin-top:12px"></video><p class="muted" id="mediaStatus">Loading video…</p></div>';
   area.querySelector('video').addEventListener('error',()=>{$('mediaStatus').textContent='This link is unavailable or is not a direct video file. Ask the artist for a public YouTube link.'});

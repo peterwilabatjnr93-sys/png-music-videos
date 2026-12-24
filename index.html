@@ -156,6 +156,10 @@ header:after{left:0;right:0;bottom:0;height:2px}
 #playerArea{position:relative}
 #playerArea .player-close-button{position:sticky;top:8px;z-index:20;float:right;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:42px;min-height:42px;margin:8px 8px -50px 0;padding:8px 12px;border:1px solid #ffffff55;border-radius:999px;background:#171717;color:#fff;font-size:15px;font-weight:800;box-shadow:0 3px 14px #0009;cursor:pointer}
 #playerArea .player-close-button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#playerArea .player-tools{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
+#playerArea .player-tools a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 15px;border:1px solid #ffffff30;border-radius:10px;background:#252525;color:#fff;text-decoration:none;font-weight:750}
+#playerArea .player-tools .vlc-open{background:#f4bd24;color:#17120a;border-color:#f4bd24}
+#playerArea audio,#playerArea video{display:block;width:100%;max-width:100%;margin-top:12px}
 </style></head>
 <body>
 <header><img src="icon.svg" alt="PNG Music & Culture logo" onerror="this.style.display='none'"><div class="brand-copy"><h1>PNG Music & Culture</h1><p>One Nation • Many Cultures • One Sound</p></div><button id="installApp" class="install-app" type="button" aria-label="Install PNG Music and Culture app">＋ Install</button></header>
@@ -402,6 +406,25 @@ function extractYouTubeId(value){
  const match=String(value||'').match(/(?:youtube\.com\/(?:watch\?.*?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i);
  return match?match[1]:null;
 }
+function directMediaType(value){
+ try{
+  const path=new URL(value).pathname.toLowerCase();
+  if(/\.(mp3|m4a|aac|ogg|oga|opus|wav|flac|wma|aiff|ape)$/.test(path))return 'audio';
+  if(/\.(mp4|m4v|mkv|webm|mov|avi|3gp|ts|m2ts|mpeg|mpg|m3u8|mpd)$/.test(path))return 'video';
+ }catch(e){}
+ return null;
+}
+function vlcIntent(value,kind){
+ try{
+  const u=new URL(value);if(!/^https?:$/.test(u.protocol))return '';
+  const fallback=encodeURIComponent('https://play.google.com/store/apps/details?id=org.videolan.vlc');
+  return 'intent://'+u.host+u.pathname+u.search+'#Intent;scheme='+u.protocol.slice(0,-1)+';package=org.videolan.vlc;type='+(kind==='video'?'video/*':'audio/*')+';S.browser_fallback_url='+fallback+';end';
+ }catch(e){return ''}
+}
+function vlcTools(value,kind){
+ const intent=vlcIntent(value,kind);if(!intent)return '';
+ return '<div class="player-tools"><a class="vlc-open" href="'+safe(intent)+'">▶ Open in VLC</a><a href="'+safe(value)+'" target="_blank" rel="noopener noreferrer">Open stream link ↗</a></div><p class="muted">VLC must be installed. This works with direct media or stream URLs, not ordinary Spotify, YouTube or album web pages.</p>';
+}
 $('sortOrder').addEventListener('change',e=>{sortOrder=e.target.value;render()});
 $('playerArea').addEventListener('click',e=>{const b=e.target.closest('[data-watch-artist]');if(!b)return;artistFocus={id:b.dataset.watchArtist,name:b.dataset.watchName||'Artist'};query='';$('searchInput').value='';filter='all';document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x.dataset.filter==='all'));render();$('results').scrollIntoView({behavior:'smooth',block:'start'});});
 document.querySelectorAll('[data-island]').forEach(b=>b.addEventListener('click',()=>{$('searchInput').value=b.dataset.island;search();$('searchInput').focus()}));
@@ -439,15 +462,18 @@ $('results').addEventListener('click',async e=>{
  }else if(extractMusicEmbed(url)){
   const embed=extractMusicEmbed(url);
   area.innerHTML='<section class="watch-page"><div class="watch-details"><span class="watch-label">PNG MUSIC &amp; CULTURE • MUSIC PLAYER</span><h2>'+safe(title)+'</h2><p>Listen using the official '+safe(embed.provider)+' player below.</p></div><div style="width:100%;min-width:280px;background:#171717;border-radius:14px;overflow:hidden"><iframe src="'+safe(embed.src)+'" title="'+safe(title)+' on '+safe(embed.provider)+'" width="100%" height="352" style="border:0;display:block" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe></div><p class="muted">Playback, availability and account requirements are controlled by '+safe(embed.provider)+'.</p><p><a class="engage" href="'+safe(url)+'" target="_blank" rel="noopener noreferrer">Open original music page ↗</a></p></section>';
- }else if(['videos','movies','thrillers'].includes(type)&&/^https?:\/\//i.test(url)){
-  area.innerHTML='<div class="notice"><b>Now watching: '+safe(title)+'</b><video controls playsinline preload="metadata" src="'+safe(url)+'" style="width:100%;max-height:65vh;margin-top:12px"></video><p class="muted" id="mediaStatus">Loading video…</p></div>';
-  area.querySelector('video').addEventListener('error',()=>{$('mediaStatus').textContent='This link is unavailable or is not a direct video file. Ask the artist for a public YouTube link.'});
- }else if(/^https?:\/\//i.test(url) && /\.(mp3|m4a|aac|ogg|wav)(\?|#|$)/i.test(url)){
-  area.innerHTML='<div class="notice"><b>Now playing: '+safe(title)+'</b><audio controls autoplay playsinline preload="metadata" src="'+safe(url)+'" style="width:100%;margin-top:12px"></audio><p class="muted" id="mediaStatus">Loading audio…</p></div>';
-  const audio=area.querySelector('audio');audio.addEventListener('canplay',()=>{$('mediaStatus').textContent='Audio ready.'},{once:true});audio.addEventListener('error',()=>{$('mediaStatus').textContent='This direct audio file could not be played. The source may be unavailable or blocked.'},{once:true});audio.play().catch(()=>{$('mediaStatus').textContent='Tap the play control to start.'});
+ }else if(/^https?:\/\//i.test(url) && directMediaType(url)){
+  const mediaKind=directMediaType(url),mediaTag=mediaKind==='video'?'video':'audio';
+  const maxHeight=mediaKind==='video'?'max-height:65vh;':'';
+  area.innerHTML='<div class="notice"><b>'+(mediaKind==='video'?'Now watching: ':'Now playing: ')+safe(title)+'</b><'+mediaTag+' controls autoplay playsinline preload="metadata" src="'+safe(url)+'" style="width:100%;'+maxHeight+'margin-top:12px"></'+mediaTag+'><p class="muted" id="mediaStatus">Loading media…</p>'+vlcTools(url,mediaKind)+'</div>';
+  const media=area.querySelector(mediaTag);
+  media.addEventListener('canplay',()=>{$('mediaStatus').textContent='Media ready. Press play if it did not start automatically.'},{once:true});
+  media.addEventListener('error',()=>{$('mediaStatus').textContent='This browser cannot play this format or the source blocked playback. Try Open in VLC for this direct stream.'},{once:true});
+  media.play().catch(()=>{$('mediaStatus').textContent='Tap the play control to start, or choose Open in VLC.'});
  }else if(/^https?:\/\//i.test(url)){
    const opened=window.open(url,'_blank','noopener,noreferrer');
-   area.innerHTML='<div class="notice"><b>'+safe(title)+'</b><p>'+(opened?'Opening the official music source in a new tab.':'Your browser blocked the new tab. Use the link below to open the music source.')+'</p><p><a class="engage" href="'+safe(url)+'" target="_blank" rel="noopener noreferrer">Open music source ↗</a></p><p class="muted">This listing links to an external album or music page, not a direct audio file. Playback is handled by the music service. In-app playback will work when an authorised audio stream or embeddable video link is supplied.</p></div>';}else{area.innerHTML='<div class="notice">This track has no playable public link yet. A direct audio file or official YouTube link is needed.</div>'}
+   area.innerHTML='<div class="notice"><b>'+safe(title)+'</b><p>'+(opened?'Opening the official music source in a new tab.':'Use the link below to open the official music source.')+'</p><p><a class="engage" href="'+safe(url)+'" target="_blank" rel="noopener noreferrer">Open music source ↗</a></p><p class="muted">This is a music or video web page, not a direct media stream. VLC needs a direct audio/video stream URL to play it.</p></div>';
+ }else{area.innerHTML='<div class="notice">This track has no playable public link yet. A direct audio/video stream or official YouTube link is needed.</div>'}
  area.insertAdjacentHTML('afterbegin','<button type="button" class="player-close-button" data-close-player aria-label="Close player">✕ <span>Close</span></button>');
  area.style.display='block';
  area.scrollIntoView({behavior:'smooth',block:'nearest'});

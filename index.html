@@ -488,7 +488,7 @@ $('results').addEventListener('click',async e=>{
  }else if(ytId){
   const artistId=b.dataset.artistId||'',artistName=b.dataset.artistName||'PNG artist';
   area.innerHTML='<section class="watch-page"><div class="watch-player"><iframe src="https://www.youtube-nocookie.com/embed/'+ytId+'?autoplay=1&playsinline=1&rel=0" title="'+safe(title)+'" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><div class="watch-details"><div><span class="watch-label">PNG MUSIC &amp; CULTURE • NOW PLAYING</span><h2>'+safe(title)+'</h2><p>'+safe(artistName)+'</p></div><div class="watch-actions">'+(artistId?'<button class="engage" data-watch-artist="'+safe(artistId)+'" data-watch-name="'+safe(artistName)+'">🎤 View artist channel</button>':'')+'<a class="engage" href="https://www.youtube.com/watch?v='+ytId+'" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a></div><p class="muted">YouTube playback. Availability depends on video-owner embedding permissions and regional restrictions.</p></div></section>';
- }else if((()=>{try{return /^[a-z0-9-]+\\.bandcamp\\.com$/i.test(new URL(url).hostname)}catch(e){return false}})()){
+ }else if((()=>{try{return /^[a-z0-9-]+\.bandcamp\.com$/i.test(new URL(url).hostname)}catch(e){return false}})()){
   area.innerHTML='<div class="notice"><b>'+safe(title)+'</b><p>Connecting to the official Bandcamp player…</p></div>';
   try{
    const response=await fetch(SUPABASE_URL+'/functions/v1/bandcamp-embed',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({url})});

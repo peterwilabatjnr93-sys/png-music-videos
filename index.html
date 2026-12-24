@@ -394,7 +394,7 @@ function extractMusicEmbed(value){
    const kindIndex=parts.findIndex(x=>['album','albums','track','tracks','playlist','playlists','video','videos'].includes(x));
    if(kindIndex>=0&&parts[kindIndex+1]){
     const kind=parts[kindIndex].replace(/s$/,'');
-    const id=parts.slice(kindIndex+1).find(x=>/^\\d+$/.test(x))||parts[kindIndex+1];
+    const id=parts.slice(kindIndex+1).find(x=>/^\d+$/.test(x))||parts[kindIndex+1];
     const plural={album:'albums',track:'tracks',playlist:'playlists',video:'videos'}[kind];
     return {provider:'TIDAL',src:'https://embed.tidal.com/'+plural+'/'+encodeURIComponent(id)};
    }

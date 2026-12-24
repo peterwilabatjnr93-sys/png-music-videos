@@ -379,6 +379,18 @@ function clearSearch(){
  search();
  $('searchInput').focus();
 }
+function musicSourceInfo(value){
+ try{
+  const u=new URL(value),host=u.hostname.toLowerCase().replace(/^www\\./,'');
+  if(host.includes('bandcamp.com'))return {name:'Bandcamp',message:'Open the official Bandcamp track page. In-app playback requires the official Bandcamp EmbeddedPlayer link.'};
+  if(host.includes('amazon.'))return {name:'Amazon Music',message:'Open this official Amazon Music page. Playback may require an account or subscription.'};
+  if(host==='qobuz.com'||host.endsWith('.qobuz.com'))return {name:'Qobuz',message:'Open the official Qobuz page. This catalogue link is not a verified direct audio stream.'};
+  if(host.includes('chmsupersound.com'))return {name:'CHM Supersound',message:'Open the official CHM Supersound page and use its available music player.'};
+  if(host==='pjsounds.blogspot.com')return {name:'PJ Sounds',message:'Open the original PJ Sounds post and use its embedded audio player if available.'};
+  if(host==='sonichits.com')return {name:'SonicHits',message:'Open the original SonicHits page to access its available listening links.'};
+ }catch(e){}
+ return null;
+}
 function extractMusicEmbed(value){
  try{
   const u=new URL(value),host=u.hostname.toLowerCase().replace(/^www\./,'');
@@ -488,9 +500,10 @@ $('results').addEventListener('click',async e=>{
   media.addEventListener('canplay',()=>{$('mediaStatus').textContent='Media ready. Press play if it did not start automatically.'},{once:true});
   media.addEventListener('error',()=>{$('mediaStatus').textContent='This browser cannot play this format or the source blocked playback. Try Open in VLC for this direct stream.'},{once:true});
   media.play().catch(()=>{$('mediaStatus').textContent='Tap the play control to start, or choose Open in VLC.'});
- }else if(/^https?:\/\//i.test(url)){
+ }else if(/^https?:\\/\\//i.test(url)){
+   const source=musicSourceInfo(url);
    const opened=window.open(url,'_blank','noopener,noreferrer');
-   area.innerHTML='<div class="notice"><b>'+safe(title)+'</b><p>'+(opened?'Opening the official music source in a new tab.':'Use the link below to open the official music source.')+'</p><p><a class="engage" href="'+safe(url)+'" target="_blank" rel="noopener noreferrer">Open music source ↗</a></p><p class="muted">This is a music or video web page, not a direct media stream. VLC needs a direct audio/video stream URL to play it.</p></div>';
+   area.innerHTML='<div class="notice"><b>'+safe(title)+'</b><p><strong>'+(source?safe(source.name):'Official music source')+'</strong></p><p>'+(source?safe(source.message):'This link opens a music webpage, not a direct audio stream.')+'</p><p><a class="engage" href="'+safe(url)+'" target="_blank" rel="noopener noreferrer">Open '+(source?safe(source.name):'music source')+' ↗</a></p><p class="muted">'+(opened?'Original source opened in a new tab.':'Tap the link above to open the original source.')+'</p></div>';
  }else{area.innerHTML='<div class="notice">This track has no playable public link yet. A direct audio/video stream or official YouTube link is needed.</div>'}
  area.insertAdjacentHTML('afterbegin','<button type="button" class="player-close-button" data-close-player aria-label="Close player">✕ <span>Close</span></button>');
  area.style.display='block';

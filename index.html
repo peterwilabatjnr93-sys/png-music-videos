@@ -151,6 +151,11 @@ header:after{left:0;right:0;bottom:0;height:2px}
 .artist-platform-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.artist-platform-links .engage{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:8px 13px;border-radius:999px;font-size:13px;font-weight:700}
 /* Expanded video discovery hub */
 .video-discovery{margin:18px 0 22px;padding:18px;border:1px solid #806b39;border-radius:18px;background:linear-gradient(120deg,#351218,#111a16 55%,#064326)}.video-discovery-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}.video-discovery-head h2{font-size:clamp(22px,4vw,30px);margin:7px 0 5px}.video-discovery-head p{margin:0;color:#d0dbd3;font-size:13px;line-height:1.5}.video-count-badge{flex:0 0 auto;padding:8px 10px;border:1px solid #c4a34e;border-radius:999px;color:#ffdf82;font-size:10px;font-weight:850;letter-spacing:.8px}.video-discovery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.video-discovery-grid a{display:flex;flex-direction:column;gap:5px;min-height:86px;padding:13px;border:1px solid #435447;border-radius:12px;background:#101b14;color:#fff;text-decoration:none}.video-discovery-grid a:hover{border-color:#f2c14e;background:#18281d}.video-discovery-grid b{font-size:13px}.video-discovery-grid span{font-size:11px;color:#b8c7bd;line-height:1.4}.video-discovery-note{margin:12px 1px 0;color:#aebbb3;font-size:11px;line-height:1.5}@media(min-width:750px){.video-discovery-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:380px){.video-discovery{padding:13px}.video-discovery-grid{gap:7px}.video-discovery-grid a{padding:10px}}
+
+/* Easy close control for the in-app media player */
+#playerArea{position:relative}
+#playerArea .player-close-button{position:sticky;top:8px;z-index:20;float:right;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:42px;min-height:42px;margin:8px 8px -50px 0;padding:8px 12px;border:1px solid #ffffff55;border-radius:999px;background:#171717;color:#fff;font-size:15px;font-weight:800;box-shadow:0 3px 14px #0009;cursor:pointer}
+#playerArea .player-close-button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 </style></head>
 <body>
 <header><img src="icon.svg" alt="PNG Music & Culture logo" onerror="this.style.display='none'"><div class="brand-copy"><h1>PNG Music & Culture</h1><p>One Nation • Many Cultures • One Sound</p></div><button id="installApp" class="install-app" type="button" aria-label="Install PNG Music and Culture app">＋ Install</button></header>
@@ -403,6 +408,8 @@ document.querySelectorAll('[data-island]').forEach(b=>b.addEventListener('click'
 $('searchButton').addEventListener('click',submitSearch);$('clearSearch').addEventListener('click',clearSearch);$('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submitSearch()}if(e.key==='Escape'){clearSearch()}});$('searchInput').addEventListener('input',search);$('searchInput').addEventListener('search',search);document.querySelectorAll('[data-search-filter]').forEach(b=>b.addEventListener('click',()=>{const target=b.dataset.searchFilter;document.querySelector('[data-filter="'+target+'"]').click();$('results').scrollIntoView({behavior:'smooth',block:'start'})}));
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');filter=b.dataset.filter;query='';artistFocus=null;artistLetter='';$('searchInput').value='';$('sectionTitle').textContent=filter==='all'?'Videos and music for you':'Explore '+filter;render()}));
 $('artistDirectoryTools').addEventListener('click',e=>{const b=e.target.closest('button[data-artist-letter]');if(!b)return;artistLetter=b.dataset.artistLetter||'';render();});
+
+$('playerArea').addEventListener('click',e=>{const close=e.target.closest('[data-close-player]');if(!close)return;const area=$('playerArea');const media=area.querySelectorAll('audio,video');media.forEach(el=>{try{el.pause();el.removeAttribute('src');el.load()}catch(err){}});area.innerHTML='';area.style.display='none';});
 $('results').addEventListener('click',async e=>{
  const action=e.target.closest('button[data-action]');
  if(action){
@@ -441,6 +448,8 @@ $('results').addEventListener('click',async e=>{
  }else if(/^https?:\/\//i.test(url)){
    const opened=window.open(url,'_blank','noopener,noreferrer');
    area.innerHTML='<div class="notice"><b>'+safe(title)+'</b><p>'+(opened?'Opening the official music source in a new tab.':'Your browser blocked the new tab. Use the link below to open the music source.')+'</p><p><a class="engage" href="'+safe(url)+'" target="_blank" rel="noopener noreferrer">Open music source ↗</a></p><p class="muted">This listing links to an external album or music page, not a direct audio file. Playback is handled by the music service. In-app playback will work when an authorised audio stream or embeddable video link is supplied.</p></div>';}else{area.innerHTML='<div class="notice">This track has no playable public link yet. A direct audio file or official YouTube link is needed.</div>'}
+ area.insertAdjacentHTML('afterbegin','<button type="button" class="player-close-button" data-close-player aria-label="Close player">✕ <span>Close</span></button>');
+ area.style.display='block';
  area.scrollIntoView({behavior:'smooth',block:'nearest'});
 });
 $('homeNav').onclick=()=>{filter='all';query='';artistFocus=null;$('searchInput').value='';document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x.dataset.filter==='all'));render();window.scrollTo({top:0,behavior:'smooth'})};$('musicNav').onclick=()=>document.querySelector('[data-filter="songs"]').click();$('videoNav').onclick=()=>document.querySelector('[data-filter="videos"]').click();$('searchNav').onclick=()=>$('searchInput').focus();

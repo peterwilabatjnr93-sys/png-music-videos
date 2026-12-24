@@ -379,18 +379,6 @@ function clearSearch(){
  search();
  $('searchInput').focus();
 }
-function musicSourceInfo(value){
- try{
-  const u=new URL(value),host=u.hostname.toLowerCase().replace(/^www\./,'');
-  if(host.includes('bandcamp.com'))return {name:'Bandcamp',message:'Open the official Bandcamp track page. In-app playback requires the official Bandcamp EmbeddedPlayer link.'};
-  if(host.includes('amazon.'))return {name:'Amazon Music',message:'Open this official Amazon Music page. Playback may require an account or subscription.'};
-  if(host==='qobuz.com'||host.endsWith('.qobuz.com'))return {name:'Qobuz',message:'Open the official Qobuz page. This catalogue link is not a verified direct audio stream.'};
-  if(host.includes('chmsupersound.com'))return {name:'CHM Supersound',message:'Open the official CHM Supersound page and use its available music player.'};
-  if(host==='pjsounds.blogspot.com')return {name:'PJ Sounds',message:'Open the original PJ Sounds post and use its embedded audio player if available.'};
-  if(host==='sonichits.com')return {name:'SonicHits',message:'Open the original SonicHits page to access its available listening links.'};
- }catch(e){}
- return null;
-}
 function extractMusicEmbed(value){
  try{
   const u=new URL(value),host=u.hostname.toLowerCase().replace(/^www\./,'');
@@ -400,23 +388,6 @@ function extractMusicEmbed(value){
   }
   if(host==='music.apple.com'){
    return {provider:'Apple Music',src:'https://embed.music.apple.com'+u.pathname+u.search};
-  }
-  if(host==='tidal.com'||host==='listen.tidal.com'){
-   const parts=u.pathname.split('/').filter(Boolean);
-   const kindIndex=parts.findIndex(x=>['album','albums','track','tracks','playlist','playlists','video','videos'].includes(x));
-   if(kindIndex>=0&&parts[kindIndex+1]){
-    const kind=parts[kindIndex].replace(/s$/,'');
-    const id=parts.slice(kindIndex+1).find(x=>/^\d+$/.test(x))||parts[kindIndex+1];
-    const plural={album:'albums',track:'tracks',playlist:'playlists',video:'videos'}[kind];
-    return {provider:'TIDAL',src:'https://embed.tidal.com/'+plural+'/'+encodeURIComponent(id)};
-   }
-  }
-  if(host==='play.anghami.com'||host==='anghami.com'){
-   const parts=u.pathname.split('/').filter(Boolean);
-   const kind=parts[0],id=parts[1];
-   if(['song','album','playlist','artist','video'].includes(kind)&&id){
-    return {provider:'Anghami',src:'https://widget.anghami.com/'+kind+'/'+encodeURIComponent(id)};
-   }
   }
  }catch(e){}
  return null;
@@ -488,21 +459,9 @@ $('results').addEventListener('click',async e=>{
  }else if(ytId){
   const artistId=b.dataset.artistId||'',artistName=b.dataset.artistName||'PNG artist';
   area.innerHTML='<section class="watch-page"><div class="watch-player"><iframe src="https://www.youtube-nocookie.com/embed/'+ytId+'?autoplay=1&playsinline=1&rel=0" title="'+safe(title)+'" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><div class="watch-details"><div><span class="watch-label">PNG MUSIC &amp; CULTURE • NOW PLAYING</span><h2>'+safe(title)+'</h2><p>'+safe(artistName)+'</p></div><div class="watch-actions">'+(artistId?'<button class="engage" data-watch-artist="'+safe(artistId)+'" data-watch-name="'+safe(artistName)+'">🎤 View artist channel</button>':'')+'<a class="engage" href="https://www.youtube.com/watch?v='+ytId+'" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a></div><p class="muted">YouTube playback. Availability depends on video-owner embedding permissions and regional restrictions.</p></div></section>';
- // Resolve Bandcamp track pages to the artist-provided embedded player.
- }else if((()=>{try{return /^[a-z0-9-]+\.bandcamp\.com$/i.test(new URL(url).hostname)}catch(e){return false}})()){
-  area.innerHTML='<div class="notice"><b>'+safe(title)+'</b><p>Connecting to the official Bandcamp player…</p></div>';
-  try{
-   const response=await fetch(SUPABASE_URL+'/functions/v1/bandcamp-embed',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({url})});
-   const result=await response.json();
-   if(!response.ok||!result.embedUrl)throw new Error(result.error||'No official Bandcamp player was found for this page.');
-   area.innerHTML='<section class="watch-page"><div class="watch-details"><span class="watch-label">PNG MUSIC &amp; CULTURE • MUSIC PLAYER</span><h2>'+safe(title)+'</h2><p>Official Bandcamp player</p></div><div style="width:100%;min-width:280px;background:#171717;border-radius:14px;overflow:hidden"><iframe src="'+safe(result.embedUrl)+'" title="'+safe(title)+' on Bandcamp" width="100%" height="472" style="border:0;display:block" loading="eager" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe></div><p class="muted">Playback is provided by the artist’s official Bandcamp player.</p><p><a class="engage" href="'+safe(url)+'" target="_blank" rel="noopener noreferrer">Open original Bandcamp page ↗</a></p></section>';
-  }catch(error){
-   area.innerHTML='<div class="notice"><b>'+safe(title)+'</b><p>Bandcamp player could not be loaded for this page. '+safe(error?.message||'Please open the original page.')+'</p><div class="player-tools"><a href="'+safe(url)+'" target="_blank" rel="noopener noreferrer">Open Bandcamp page ↗</a></div></div>';
-  }
  }else if(extractMusicEmbed(url)){
   const embed=extractMusicEmbed(url);
-  const embedHeight=embed.provider==='TIDAL'?352:embed.provider==='Anghami'?210:352;
-  area.innerHTML='<section class="watch-page"><div class="watch-details"><span class="watch-label">PNG MUSIC &amp; CULTURE • MUSIC PLAYER</span><h2>'+safe(title)+'</h2><p>Listen using the official '+safe(embed.provider)+' player below.</p></div><div style="width:100%;min-width:280px;background:#171717;border-radius:14px;overflow:hidden"><iframe src="'+safe(embed.src)+'" title="'+safe(title)+' on '+safe(embed.provider)+'" width="100%" height="'+embedHeight+'" style="border:0;display:block" loading="eager" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe></div><p class="muted">Playback, availability and account requirements are controlled by '+safe(embed.provider)+'.</p><p><a class="engage" href="'+safe(url)+'" target="_blank" rel="noopener noreferrer">Open original music page ↗</a></p></section>';
+  area.innerHTML='<section class="watch-page"><div class="watch-details"><span class="watch-label">PNG MUSIC &amp; CULTURE • MUSIC PLAYER</span><h2>'+safe(title)+'</h2><p>Listen using the official '+safe(embed.provider)+' player below.</p></div><div style="width:100%;min-width:280px;background:#171717;border-radius:14px;overflow:hidden"><iframe src="'+safe(embed.src)+'" title="'+safe(title)+' on '+safe(embed.provider)+'" width="100%" height="352" style="border:0;display:block" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe></div><p class="muted">Playback, availability and account requirements are controlled by '+safe(embed.provider)+'.</p><p><a class="engage" href="'+safe(url)+'" target="_blank" rel="noopener noreferrer">Open original music page ↗</a></p></section>';
  }else if(/^https?:\/\//i.test(url) && directMediaType(url)){
   const mediaKind=directMediaType(url),mediaTag=mediaKind==='video'?'video':'audio';
   const maxHeight=mediaKind==='video'?'max-height:65vh;':'';
@@ -512,10 +471,8 @@ $('results').addEventListener('click',async e=>{
   media.addEventListener('error',()=>{$('mediaStatus').textContent='This browser cannot play this format or the source blocked playback. Try Open in VLC for this direct stream.'},{once:true});
   media.play().catch(()=>{$('mediaStatus').textContent='Tap the play control to start, or choose Open in VLC.'});
  }else if(/^https?:\/\//i.test(url)){
-   const source=musicSourceInfo(url);
    const opened=window.open(url,'_blank','noopener,noreferrer');
-   const youtubeSearch='https://www.youtube.com/results?search_query='+encodeURIComponent([title,b.dataset.artistName||''].filter(Boolean).join(' '));
-   area.innerHTML='<div class="notice"><b>'+safe(title)+'</b><p><strong>'+(source?safe(source.name):'Official music source')+'</strong></p><p>'+(source?safe(source.message):'This link opens a music webpage, not a direct audio stream.')+'</p><div class="player-tools"><a href="'+safe(url)+'" target="_blank" rel="noopener noreferrer">Open '+(source?safe(source.name):'music source')+' ↗</a><a href="'+safe(youtubeSearch)+'" target="_blank" rel="noopener noreferrer">Find an official YouTube upload ↗</a></div><p class="muted">'+(opened?'Original source opened in a new tab.':'Tap a link above to continue.')+' YouTube search results are not verified until you select the correct upload.</p></div>';
+   area.innerHTML='<div class="notice"><b>'+safe(title)+'</b><p>'+(opened?'Opening the official music source in a new tab.':'Use the link below to open the official music source.')+'</p><p><a class="engage" href="'+safe(url)+'" target="_blank" rel="noopener noreferrer">Open music source ↗</a></p><p class="muted">This is a music or video web page, not a direct media stream. VLC needs a direct audio/video stream URL to play it.</p></div>';
  }else{area.innerHTML='<div class="notice">This track has no playable public link yet. A direct audio/video stream or official YouTube link is needed.</div>'}
  area.insertAdjacentHTML('afterbegin','<button type="button" class="player-close-button" data-close-player aria-label="Close player">✕ <span>Close</span></button>');
  area.style.display='block';

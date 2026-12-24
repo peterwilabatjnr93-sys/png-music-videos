@@ -303,7 +303,8 @@ function render(){
  }else{
   if(filter==='artists'&&!query){filtered.sort((x,y)=>(x.name||'').localeCompare(y.name||'',undefined,{sensitivity:'base'}));const total=records.filter(x=>x.type==='artists').length;const letters='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');$('artistDirectoryTools').hidden=false;$('artistDirectoryTools').innerHTML='<div class="artist-directory-heading"><b>PNG artist directory</b><span>'+total+' artist profiles</span></div><p>Choose a letter or search an artist, singer or band above.</p><div class="artist-letter-list"><button type="button" data-artist-letter="" class="'+(!artistLetter?'active':'')+'">All</button>'+letters.map(letter=>'<button type="button" data-artist-letter="'+letter+'" class="'+(artistLetter===letter?'active':'')+'">'+letter+'</button>').join('')+'</div>';}else{$('artistDirectoryTools').hidden=true;$('artistDirectoryTools').innerHTML='';}
   else if(sortOrder==='oldest')filtered.sort((x,y)=>new Date(x.created_at||x.event_date||0)-new Date(y.created_at||y.event_date||0));
-  else if(sortOrder==='year-newest')filtered.sort((x,y)=>(y.release_year||0)-(x.release_year||0)||new Date(y.created_at||0)-new Date(x.created_at||0));\n  else if(sortOrder==='year-oldest')filtered.sort((x,y)=>(x.release_year||9999)-(y.release_year||9999)||new Date(y.created_at||0)-new Date(x.created_at||0));\n  else filtered.sort((x,y)=>new Date(y.created_at||y.event_date||0)-new Date(x.created_at||x.event_date||0));
+  else if(sortOrder==='year-newest')filtered.sort((x,y)=>(y.release_year||0)-(x.release_year||0)||new Date(y.created_at||0)-new Date(x.created_at||0));
+  else if(sortOrder==='year-oldest')filtered.sort((x,y)=>(x.release_year||9999)-(y.release_year||9999)||new Date(y.created_at||0)-new Date(x.created_at||0));\n  else filtered.sort((x,y)=>new Date(y.created_at||y.event_date||0)-new Date(x.created_at||x.event_date||0));
   $('results').innerHTML=filtered.map(x=>card(x.type,x)).join('');
  }
  const count=filtered.length;

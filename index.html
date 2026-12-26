@@ -251,7 +251,7 @@ header:after{left:0;right:0;bottom:0;height:2px}
 <script>
 const SUPABASE_URL='https://segwrnqtxlygamzqjhsu.supabase.co';
 const SUPABASE_KEY='sb_publishable_LIaIYXutsOSlwj5erFkKiA_gO34iyDy';
-const headers={apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY};
+const headers={apikey:SUPABASE_KEY,Authorization:'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNlZ3dybnF0eGx5Z2FtenFqaHN1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2OTg0MDMsImV4cCI6MjExMzI3NDQwM30.DjzltfiyQ0rCbIUxCAJELH-nZW2Thf3GCMxR_mIMNlo'};
 const $=id=>document.getElementById(id);let records=[],filter='all',query='',sortOrder='latest',likeRows=[],followRows=[],artistFocus=null,artistLetter='';
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function getTable(table,select,extra=''){const u=SUPABASE_URL+'/rest/v1/'+table+'?select='+encodeURIComponent(select)+extra;const r=await fetch(u,{headers});if(!r.ok)throw new Error(table+' request failed ('+r.status+')');return r.json()}

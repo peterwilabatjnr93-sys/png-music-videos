@@ -486,9 +486,9 @@ $('results').addEventListener('click',async e=>{
  const ytId=extractYouTubeId(url);
  const artistNameForSearch=b.dataset.artistName||'PNG music';
  const youtubeSearch='https://www.youtube.com/results?search_query='+encodeURIComponent((artistNameForSearch+' '+title+' PNG music').trim());
- if(type==='songs'&&!url){
+ if(type==='songs'&&!ytId){
   window.open(youtubeSearch,'_blank','noopener,noreferrer');
-  area.innerHTML='<div class="notice"><b>Searching YouTube for '+safe(title)+'</b><p>'+safe(artistNameForSearch)+' · No direct video link is stored for this track yet.</p><p><a class="engage" href="'+safe(youtubeSearch)+'" target="_blank" rel="noopener noreferrer">Find this song on YouTube ↗</a></p><p class="muted">Choose the matching official song or artist upload from the results.</p></div>';
+  area.innerHTML='<div class="notice"><b>Find '+safe(title)+' on YouTube</b><p>'+safe(artistNameForSearch)+' · This track does not have a playable YouTube video ID in the catalogue yet.</p><p><a class="engage" href="'+safe(youtubeSearch)+'" target="_blank" rel="noopener noreferrer">Search YouTube for this song ↗</a>'+(url? ' <a class="engage" href="'+safe(url)+'" target="_blank" rel="noopener noreferrer">Open original music source ↗</a>':'')+'</p><p class="muted">Choose the matching official artist upload from the results. This avoids sending the Play button to Spotify, Apple Music or other catalogue pages that cannot play inside this app.</p></div>';
  }else if(type==='culture'||type==='events'){
   const item=records.find(x=>x.title===title);area.innerHTML='<div class="notice"><b>'+safe(item?.title||title)+'</b><p>'+safe(item?.summary||item?.description||item?.content||'Details coming soon.')+'</p><p>'+safe([item?.region,item?.language,item?.venue,item?.event_date].filter(Boolean).join(' • '))+'</p></div>';
  }else if(ytId){
